@@ -96,6 +96,16 @@ The image is built automatically by GitHub Actions and published as
 | Plex doesn't show new episodes | Scan the library, or enable *Scan my library automatically* in Plex. |
 | A download stays at a low percentage | The site's mirrors are sometimes slow; the downloader switches mirrors automatically. Check the episode details for the error message if it fails. |
 
+## Network shares (SMB / NFS)
+
+The TV folder can live on a NAS, for example a Synology share mounted into the container:
+- **Mount point:** mount the share on **`/tv`** in the container, so the default path works. Otherwise set *Settings → TV shows folder* to the mount point.
+- **User:** set **`PUID=0`** and **`PGID=0`**. An SMB mount inside a container usually shows its files as owned by root, so another user can't write. On the NAS the files still belong to the account the share logs in with.
+- **Write access:** don't mount the share read-only, and give the share account write permission on the NAS.
+- **Temp folder:** keep `/downloads` on local disk. Downloading is faster there, and the finished episode is copied to the share in one go.
+
+If a folder isn't writable, the container log says so at startup.
+
 ## Plex
 
 1. Add a library of type **TV Shows** pointing to the folder you mounted on `/tv`.

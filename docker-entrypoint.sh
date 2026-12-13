@@ -7,13 +7,23 @@ PUID="${PUID:-1000}"
 PGID="${PGID:-1000}"
 
 if [ "$(id -u)" = "0" ]; then
+    # Network shares (SMB/NFS) often refuse chown; that is fine as long as the
+    # share itself is writable, which is checked below.
     for dir in /data "${TEMP_PATH:-/downloads}"; do
-        mkdir -p "$dir"
-        chown -R "$PUID:$PGID" "$dir"       # small: database, covers, partial downloads
+        mkdir -p "$dir" 2>/dev/null || true
+        chown -R "$PUID:$PGID" "$dir" 2>/dev/null \
+            || echo "Note: could not change owner of $dir (network share?)"
     done
     lib="${LIBRARY_PATH:-/tv}"
-    mkdir -p "$lib"
-    chown "$PUID:$PGID" "$lib"              # top folder only; never rewrite a whole media library
+    mkdir -p "$lib" 2>/dev/null || true
+    chown "$PUID:$PGID" "$lib" 2>/dev/null \
+        || echo "Note: could not change owner of $lib (network share?)"   # top folder only
+    for dir in /data "${TEMP_PATH:-/downloads}" "$lib"; do
+        if ! setpriv --reuid="$PUID" --regid="$PGID" --clear-groups sh -c "touch '$dir/.write-test' && rm -f '$dir/.write-test'" 2>/dev/null; then
+            echo "WARNING: $dir is not writable for $PUID:$PGID." >&2
+            echo "         On an SMB/NFS share, set PUID=0 and PGID=0, or fix the share's permissions." >&2
+        fi
+    done
     echo "Running as $PUID:$PGID"
     exec setpriv --reuid="$PUID" --regid="$PGID" --clear-groups "$@"
 fi
