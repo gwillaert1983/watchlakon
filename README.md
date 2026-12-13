@@ -109,6 +109,38 @@ The TV folder can live on a NAS, for example a Synology share mounted into the c
 
 If a folder isn't writable, the container log says so at startup.
 
+### Mounting a Synology (or any SMB) share directly in the stack
+
+Docker can mount the share itself, without mounting it on the host first:
+
+```yaml
+services:
+  watchlakon:
+    # ... as above ...
+    environment:
+      PUID: 1000
+      PGID: 1000
+    volumes:
+      - /srv/watchlakon/config:/data
+      - /srv/downloads/watchlakon:/downloads
+      - synology_tv:/tv
+
+volumes:
+  synology_tv:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//192.168.1.20/TV"
+      o: "addr=192.168.1.20,username=srvmedia,password=${SYNO_PASSWORD},vers=3.0,uid=1000,gid=1000,file_mode=0664,dir_mode=0775"
+```
+
+- **Address:** use the NAS's **IP address**, in both `device` and `addr=`. Docker usually cannot resolve the NAS's name.
+- **Share name:** the share name after the IP is case-sensitive.
+- **Password:** set `SYNO_PASSWORD` as a stack environment variable in Portainer. It must not contain a comma.
+- **User:** `uid`/`gid` must match `PUID`/`PGID`, so the app can write without running as root.
+- **Account:** the share account needs read/write permission on the shared folder in DSM.
+- **Changed settings:** Docker keeps the volume's mount options. After changing the address or password, delete the volume and redeploy.
+
 Check **Settings → Storage status**: the TV shows folder should show *Network share · cifs* (or *nfs*) and *Writable*. If it shows a warning that nothing is mounted, the share is not attached to `/tv`.
 
 ## Plex

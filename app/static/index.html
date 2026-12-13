@@ -20,11 +20,11 @@
   --err:     #f87171;
   --r:       10px;
   --nh:      56px;
-  --bh:      68px;
+  --bh:      66px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:15px;line-height:1.5;padding-bottom:var(--bh)}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:15px;line-height:1.5;padding-bottom:calc(var(--bh) + 24px + env(safe-area-inset-bottom,0px))}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer;font:inherit}
 img{display:block;max-width:100%}
@@ -63,27 +63,38 @@ img{display:block;max-width:100%}
 .ibtn:hover{color:var(--text);background:rgba(255,255,255,.07)}
 .ibtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
 
-/* ── BOTTOM NAV ───────────────────────────────────────────────────────────── */
+/* ── BOTTOM NAV (mobile) ─────────────────────────────────────────────────── */
 .bnav{
-  position:fixed;bottom:0;left:0;right:0;z-index:300;
-  height:var(--bh);display:none;
-  background:rgba(23,23,42,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border-top:1px solid var(--bdr);align-items:stretch;
-  padding-bottom:env(safe-area-inset-bottom,0);
+  position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:300;
+  height:var(--bh);display:none;align-items:stretch;padding:6px;
+  background:rgba(30,30,48,.82);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.08);border-radius:22px;
+  box-shadow:0 12px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.bn-ind{
+  position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);
+  border-radius:16px;background:linear-gradient(180deg,rgba(129,140,248,.26),rgba(129,140,248,.12));
+  box-shadow:inset 0 0 0 1px rgba(129,140,248,.25);
+  transition:transform .42s cubic-bezier(.34,1.4,.64,1);pointer-events:none;
 }
 .btab{
-  flex:1;border:none;background:transparent;color:var(--muted);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:3px;font-size:.62rem;font-weight:500;padding-top:4px;
-  transition:color .15s;position:relative;
+  flex:1;border:none;background:transparent;color:var(--muted);position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:.66rem;font-weight:600;letter-spacing:.1px;border-radius:16px;
+  -webkit-tap-highlight-color:transparent;transition:color .2s;
 }
-.btab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
-.btab.active{color:var(--accent)}
+.btab .bi{position:relative;display:flex;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.btab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btab.active{color:#fff}
+.btab.active .bi{transform:translateY(-1px) scale(1.08);color:var(--accent)}
+.btab:active .bi{transform:scale(.88)}
+.btab .bl{line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .btab .dot{
-  position:absolute;top:5px;right:calc(50% - 20px);
-  min-width:16px;height:16px;padding:0 4px;border-radius:8px;
-  background:var(--rose);color:#fff;font-size:.6rem;font-weight:700;
-  display:flex;align-items:center;justify-content:center;
+  position:absolute;top:-5px;right:-9px;
+  min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:var(--rose);color:#fff;font-size:.6rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;border:2px solid #1e1e30;
+  animation:pop .35s cubic-bezier(.34,1.56,.64,1);
 }
 
 /* ── MAIN ─────────────────────────────────────────────────────────────────── */
@@ -327,6 +338,35 @@ img{display:block;max-width:100%}
 .hrow .t:hover{color:var(--accent)}
 .hrow .m{color:var(--muted);font-size:.72rem;white-space:nowrap}
 
+/* ── MOTION ───────────────────────────────────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes unfold{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes shimmer{from{background-position:-400px 0}to{background-position:400px 0}}
+@keyframes stripes{from{background-position:0 0}to{background-position:20px 0}}
+#app > *{animation:fadeUp .38s cubic-bezier(.2,.8,.2,1) both}
+#app > .d-bg{animation:fadeIn .6s ease both}
+.pgrid > .pc,.elist > .erow,.alist > .acard,.slist > .srow,.hist > .hrow,.tiles > .tile,.set-sec{
+  animation:fadeUp .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 35ms)}
+.no-anim > *{animation:none !important}
+.d-poster,.d-poster-ph{animation:pop .5s cubic-bezier(.34,1.3,.64,1) both}
+.erow.open .ebody{animation:unfold .3s cubic-bezier(.2,.8,.2,1)}
+.chip{transition:transform .15s}
+.pc .pc-img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.pc:hover .pc-img{transform:scale(1.05)}
+.pbar-f{background-image:linear-gradient(135deg,rgba(255,255,255,.22) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.22) 75%,transparent 75%);
+  background-size:20px 20px;animation:stripes .8s linear infinite}
+.chart .bar{transform-origin:bottom;animation:growUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 12ms)}
+@keyframes growUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.skel{border-radius:var(--r);background:linear-gradient(90deg,var(--card) 0px,var(--card2) 80px,var(--card) 160px);
+  background-size:800px 100%;animation:shimmer 1.3s linear infinite}
+.skel-poster{aspect-ratio:2/3}
+.skel-row{height:64px;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
 /* ── EMPTY ────────────────────────────────────────────────────────────────── */
 .empty{text-align:center;padding:68px 0;color:var(--muted)}
 .empty-ico{font-size:3rem;opacity:.45;margin-bottom:12px}
@@ -345,7 +385,7 @@ img{display:block;max-width:100%}
 
 /* ── TOAST ────────────────────────────────────────────────────────────────── */
 #toast{
-  position:fixed;bottom:calc(var(--bh) + 10px);right:14px;z-index:999;
+  position:fixed;bottom:24px;right:14px;z-index:999;
   background:var(--card2);border:1px solid var(--bdr);border-radius:10px;
   padding:10px 16px;font-size:.82rem;box-shadow:0 8px 24px rgba(0,0,0,.45);
   opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;
@@ -359,6 +399,8 @@ img{display:block;max-width:100%}
 @media(max-width:620px){
   .tnav-tabs,.tnav-right{display:none}
   .bnav{display:flex}
+  .ph-title{font-size:1.5rem}
+  .btn-sm{padding:8px 12px}
   #app{padding-top:calc(var(--nh) + 14px);padding-left:12px;padding-right:12px}
   .pgrid{grid-template-columns:repeat(2,1fr);gap:10px}
   .d-hero{flex-direction:column;gap:14px}
@@ -403,18 +445,23 @@ img{display:block;max-width:100%}
 
 <!-- bottom nav -->
 <nav class="bnav">
+  <div class="bn-ind" aria-hidden="true"></div>
   <button class="btab" id="bn-browse" onclick="go('browse')">
-    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span data-i18n="nav.browse">Discover</span>
+    <span class="bi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg></span>
+    <span class="bl" data-i18n="nav.browse">Discover</span>
   </button>
   <button class="btab" id="bn-library" onclick="go('library')">
-    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="4" height="17"/><rect x="9" y="4" width="4" height="20"/><rect x="16" y="2" width="4" height="22"/></svg><span data-i18n="nav.library">Library</span>
+    <span class="bi"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 4 4-4M8 22h8"/></svg></span>
+    <span class="bl" data-i18n="nav.library">Library</span>
   </button>
   <button class="btab" id="bn-activity" onclick="go('activity')">
-    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="nav.downloads">Downloads</span>
-    <span class="dot" id="db2" style="display:none">0</span>
+    <span class="bi"><svg viewBox="0 0 24 24"><path d="M12 3.5v11.5M7 10.5l5 5 5-5"/><path d="M4 16.5v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+    <span class="dot" id="db2" style="display:none">0</span></span>
+    <span class="bl" data-i18n="nav.downloads">Downloads</span>
   </button>
   <button class="btab" id="bn-settings" onclick="go('settings')">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span data-i18n="nav.settings">Settings</span>
+    <span class="bi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>
+    <span class="bl" data-i18n="nav.settings">Settings</span>
   </button>
 </nav>
 
@@ -718,14 +765,27 @@ function toast(msg, type='ok'){
   t.textContent=msg; t.className='show '+type;
   clearTimeout(t._t); t._t=setTimeout(()=>t.className='',3200);
 }
+function skelPosters(n){ return Array.from({length:n},()=>'<div class="skel skel-poster"></div>').join(''); }
+function skelRows(n){ return Array.from({length:n},()=>'<div class="skel skel-row"></div>').join(''); }
+function moveIndicator(){
+  const act=document.querySelector('.btab.active'), ind=document.querySelector('.bn-ind');
+  if(!ind) return;
+  if(!act){ ind.style.opacity='0'; return; }
+  const tabs=[...document.querySelectorAll('.btab')];
+  ind.style.opacity='1';
+  ind.style.transform=`translateX(${tabs.indexOf(act)*100}%)`;
+}
+window.addEventListener('resize',moveIndicator);
 function setActive(key){
   document.querySelectorAll('.ttab,.btab').forEach(b=>b.classList.remove('active'));
   document.getElementById('tn-'+key)?.classList.add('active');
   document.getElementById('bn-'+key)?.classList.add('active');
+  moveIndicator();
   if(key==='search') document.getElementById('bn-search')?.classList.add('active');
 }
 function go(page, param){
   PAGE=page; window._pageParam=param;
+  $app.classList.remove('no-anim');
   const hash=page==='series'?`#series/${param}`:(page==='preview'?'':'#'+page);
   if(hash && location.hash!==hash) history.replaceState(null,'',hash);
   setActive(page==='series'||page==='preview'?'library':page);
@@ -803,7 +863,7 @@ function posterCard(s, ctx, i){
         ? `go('series',${s.db_id})`
         : `go('preview',${i})`);
 
-  return `<div class="pc${isMon?' mon':''}" onclick="${click}">
+  return `<div class="pc${isMon?' mon':''}" style="--i:${Math.min(i??0,24)}" onclick="${click}">
     ${badge}${mon}${imgHtml}
     <div class="pc-ov">
       <div class="pc-name">${esc(s.title)}</div>
@@ -824,7 +884,7 @@ async function pageBrowse(){
       <input class="sinput" id="bq" placeholder="${t('browse.ph')}" oninput="browseFilter()" onkeydown="if(event.key==='Enter')doFullSearch()">
       <button class="btn btn-p btn-sm" onclick="doFullSearch()">${t('c.search')}</button>
     </div>
-    <div id="bgrid" class="loading"><div class="spin"></div> ${t('c.loading')}</div>`;
+    <div id="bgrid" class="pgrid">${skelPosters(12)}</div>`;
 
   let items;
   try{ items=await api('GET','/browse'); }
@@ -924,7 +984,7 @@ async function addFromPreview(i, monitored){
    LIBRARY
 ══════════════════════════════════════════════════════════════ */
 async function pageLibrary(){
-  $app.innerHTML=`<div class="ph"><div><div class="ph-title">${t('nav.library')}</div></div></div><div class="loading"><div class="spin"></div></div>`;
+  $app.innerHTML=`<div class="ph"><div><div class="ph-title">${t('nav.library')}</div></div></div><div class="pgrid">${skelPosters(6)}</div>`;
   let series;
   try{ series=await api('GET','/series'); }
   catch(e){ $app.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
@@ -944,7 +1004,7 @@ async function pageLibrary(){
         <button class="btn btn-g btn-sm" onclick="go('browse')">${t('c.add')}</button>
       </div>
     </div>
-    <div class="pgrid">${series.map(s=>posterCard(s,'library')).join('')}</div>`;
+    <div class="pgrid">${series.map((s,i)=>posterCard(s,'library',i)).join('')}</div>`;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1007,7 +1067,7 @@ async function pageSeries(id){
       </div>
 
       <div class="sec-lbl">${t('s.episodes')}</div>
-      <div class="elist" id="elist">${episodes.map(epRow).join('')}</div>
+      <div class="elist" id="elist">${episodes.map((e,i)=>epRow(e,i)).join('')}</div>
     </div>`;
 }
 
@@ -1024,7 +1084,7 @@ function epState(ep){
   return 'missing';
 }
 
-function epRow(ep){
+function epRow(ep, i){
   const st=epState(ep), dl=ep.download;
   const chip={
     done:`<span class="chip cg">${t('es.done')}</span>`,
@@ -1044,7 +1104,7 @@ function epRow(ep){
   }
   const prog=st==='downloading'
     ? `<div data-dlid="${dl.id}"><div class="pbar"><div class="pbar-f" style="width:${dl.progress||0}%"></div></div><div class="pbar-pct">${Math.round(dl.progress||0)}%</div></div>`:'';
-  return `<div class="erow" id="ep-${ep.id}">
+  return `<div class="erow" id="ep-${ep.id}" style="--i:${Math.min(i??0,20)}">
     <div class="ehead" onclick="toggleEp(${ep.id})">
       <div class="enum">${ep.episode_number||'?'}</div>
       <div class="emain">
@@ -1128,6 +1188,7 @@ async function reloadEpisodes(){
   s.episodes=eps;
   const list=document.getElementById('elist');
   if(!list) return;
+  list.classList.add('no-anim');
   list.innerHTML=eps.map(epRow).join('');
   for(const id of (window._openEps||[])){
     const row=document.getElementById('ep-'+id);
@@ -1229,7 +1290,7 @@ async function addS(slug,showId,title,btn){
    ACTIVITY
 ══════════════════════════════════════════════════════════════ */
 async function pageActivity(){
-  $app.innerHTML=`<div class="ph"><div class="ph-title">Downloads</div></div><div class="loading"><div class="spin"></div></div>`;
+  $app.innerHTML=`<div class="ph"><div class="ph-title">${t('nav.downloads')}</div></div>${skelRows(5)}`;
   let dls;
   try{ dls=await api('GET','/downloads'); }
   catch(e){ $app.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
@@ -1242,8 +1303,8 @@ async function pageActivity(){
   const sc={completed:'cg',downloading:'cb',failed:'cr',queued:'cw'};
   const sl={completed:t('a.completed'),downloading:t('a.downloading'),failed:t('a.failed'),queued:t('a.queued'),replaced:t('a.replaced')};
 
-  $app.innerHTML=`<div class="ph"><div class="ph-title">Downloads</div></div>
-    <div class="alist">${dls.map(d=>{
+  $app.innerHTML=`<div class="ph"><div class="ph-title">${t('nav.downloads')}</div></div>
+    <div class="alist">${dls.map((d,idx)=>{
       const url=proxyImg(d.cover_url);
       const style=placeholderStyle(d.series_title||'');
       const ini=initials(d.series_title||'?');
@@ -1258,11 +1319,11 @@ async function pageActivity(){
           </div>`
         :'';
       const when=d.started_at?new Date(d.started_at+(d.started_at.endsWith('Z')?'':'Z')).toLocaleString(LOCALE[LANG],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-      return `<div class="acard">
+      return `<div class="acard" style="--i:${Math.min(idx,20)}">
         ${imgEl}
         <div class="a-info">
-          <div class="a-title" onclick="go('series',${d.series_id})">${esc(d.series_title)} — ${t('ep.n',{n:d.episode_number})}</div>
-          <div class="a-sub">${when}${d.error?' — ⚠ '+esc(d.error.slice(0,60)):''}</div>
+          <div class="a-title" onclick="go('series',${d.series_id})">${esc(d.series_title)}</div>
+          <div class="a-sub"><b style="color:var(--text);font-weight:600">${t('ep.n',{n:d.episode_number})}</b> · ${when}${d.error?' — ⚠ '+esc(d.error.slice(0,60)):''}</div>
         </div>
         ${prog}
         <span class="chip ${sc[d.status]||'cm'}">${sl[d.status]||d.status}</span>
@@ -1270,7 +1331,9 @@ async function pageActivity(){
     }).join('')}</div>`;
 
   if(dls.some(d=>['downloading','queued'].includes(d.status)))
-    setTimeout(()=>{ if(PAGE==='activity') pageActivity(); },4000);
+    setTimeout(()=>{ if(PAGE==='activity'){ window._quietRender=true; pageActivity(); } },4000);
+  if(window._quietRender){ $app.classList.add('no-anim'); document.querySelector('.alist')?.classList.add('no-anim'); }
+  window._quietRender=false;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1413,10 +1476,10 @@ async function loadHistory(){
   const max=Math.max(...days.map(d=>d.bytes),0);
   const loc=LOCALE[LANG];
   const dayLbl=d=>new Date(d+'T12:00:00').toLocaleDateString(loc,{day:'numeric',month:'short'});
-  const bars=days.map(d=>{
+  const bars=days.map((d,di)=>{
     const hpct=max?Math.max(d.bytes?2:0,Math.round(d.bytes/max*100)):0;
     const tip=t('h.tip',{date:dayLbl(d.date),n:d.count,size:fmtBytes(d.bytes)});
-    return `<div class="col" data-tip="${esc(tip)}" aria-label="${esc(tip)}" onmousemove="ctip(event,this)" onclick="ctip(event,this)" onmouseleave="ctip(null)"><div class="bar" style="height:${hpct}%"></div></div>`;
+    return `<div class="col" style="--i:${di}" data-tip="${esc(tip)}" aria-label="${esc(tip)}" onmousemove="ctip(event,this)" onclick="ctip(event,this)" onmouseleave="ctip(null)"><div class="bar" style="height:${hpct}%"></div></div>`;
   }).join('');
   const recent=(h.recent||[]).map(r=>`<div class="hrow">
       <span class="chip ${r.status==='completed'?'cg':'cr'}">${r.status==='completed'?t('a.completed'):t('a.failed')}</span>
