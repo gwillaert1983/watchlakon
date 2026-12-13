@@ -127,7 +127,10 @@ LIBRARY_PATH=$PWD/tv TEMP_PATH=$PWD/downloads \
 
 - watchlakorn.org has no series pages. The full episode list of every series comes from `sitemap.php`, cached for 30 minutes. A forced search skips the cache.
 - New episodes are also picked up from the site's RSS feed.
-- Each episode's stream is an HLS playlist that **yt-dlp** downloads in the best available quality, usually 720p.
+- Each episode is an HLS stream; WatchLakon downloads the best quality, usually 720p.
+  - **Mirrors:** segments are spread over several mirror servers, some of them very slow. The downloader switches to a fast mirror when a segment stalls.
+  - **Resuming:** an interrupted download continues where it stopped.
+  - **Remux:** ffmpeg, which is included in the Docker image, turns the result into an MP4 without re-encoding.
 - Cover images are served through the app and cached in `/data/covers`.
 
 ## Project layout
@@ -136,7 +139,8 @@ LIBRARY_PATH=$PWD/tv TEMP_PATH=$PWD/downloads \
 app/
   main.py        FastAPI app and REST API
   scraper.py     watchlakorn.org: sitemap, RSS, stream info, episode metadata
-  downloader.py  yt-dlp download, move from temp to library, subtitles
+  hls.py         HLS segment downloader with mirror fallback
+  downloader.py  episode download, move from temp to library, subtitles
   scheduler.py   download queue and periodic checks (APScheduler)
   subtitles.py   stream subtitles and OpenSubtitles fallback
   database.py    SQLite models and settings

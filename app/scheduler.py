@@ -26,15 +26,15 @@ def _semaphore() -> asyncio.Semaphore:
     return _sem
 
 
-_running: dict[int, asyncio.subprocess.Process] = {}   # download id → yt-dlp
+_running: dict[int, asyncio.Task] = {}   # download id → running task
 
 
 def cancel_downloads(download_ids: list[int]) -> None:
-    """Stop yt-dlp for these downloads (used when a series is removed)."""
+    """Stop these downloads (used when a series is removed)."""
     for i in download_ids:
-        proc = _running.pop(i, None)
-        if proc and proc.returncode is None:
-            proc.terminate()
+        task = _running.pop(i, None)
+        if task and not task.done():
+            task.cancel()
 
 
 def reset_download_limit():
@@ -62,9 +62,12 @@ async def _do_download(download_id: int):
                     s.commit()
 
         try:
+            _running[download_id] = asyncio.current_task()
             file_path, quality = await download_episode(
-                title, number, video_id, on_progress=on_progress,
-                on_start=lambda proc: _running.__setitem__(download_id, proc))
+                title, number, video_id, on_progress=on_progress)
+        except asyncio.CancelledError:
+            logger.info("Download %d cancelled", download_id)
+            return
         except Exception as exc:
             logger.error("Download failed %s ep%d: %s", title, number, exc)
             with Session(engine) as s:

@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 
-# ffmpeg merges the HLS segments; curl is used by the healthcheck
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg curl \
+# ffmpeg remuxes the HLS segments to MP4; curl is used by the healthcheck; tzdata makes TZ work
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg curl tzdata \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
