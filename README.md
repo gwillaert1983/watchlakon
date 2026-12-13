@@ -22,6 +22,9 @@ The web interface works on desktop and mobile and is available in **English**, *
   - subtitles on disk, file size and path
   - full error message when a download failed
   - retry and re-download buttons
+- **Storage status** in Settings: for each folder, whether it is a network share or local disk, whether it is writable, and how much space is free. It warns when nothing is mounted on a path, because files would then be lost when the container is recreated.
+- **Temp folder monitoring**: size and leftovers of stopped downloads, with a *Clean up now* button. Leftovers and empty folders are also purged automatically every hour.
+- **History**: episodes and size of the library, completed and failed downloads, a chart of GB downloaded per day, and recent downloads with size and duration.
 - **Live progress** for downloads, with a configurable number of simultaneous downloads.
 - **Plex layout**: `Series/Season 01/Series - S01E01.mp4`.
 - **Temp folder**: downloads land in a temp folder and only move into the TV folder when complete, so Plex never sees half-finished files.
@@ -105,6 +108,8 @@ The TV folder can live on a NAS, for example a Synology share mounted into the c
 - **Temp folder:** keep `/downloads` on local disk. Downloading is faster there, and the finished episode is copied to the share in one go.
 
 If a folder isn't writable, the container log says so at startup.
+
+Check **Settings → Storage status**: the TV shows folder should show *Network share · cifs* (or *nfs*) and *Writable*. If it shows a warning that nothing is mounted, the share is not attached to `/tv`.
 
 ## Plex
 

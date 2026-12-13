@@ -296,6 +296,37 @@ img{display:block;max-width:100%}
 .pv-acts{display:flex;flex-direction:column;gap:8px;max-width:420px}
 .pv-acts small{color:var(--muted);font-size:.72rem;margin:-4px 0 4px 2px}
 
+/* ── STORAGE / HISTORY ────────────────────────────────────────────────────── */
+.fs-row{padding:10px 0;border-top:1px solid var(--bdr)}
+.fs-row:first-of-type{border-top:none}
+.fs-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.fs-name{font-weight:600;font-size:.85rem}
+.fs-badges{display:flex;gap:4px;flex-wrap:wrap}
+.fs-path{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;color:var(--muted);margin:3px 0 6px;overflow-wrap:anywhere}
+.fs-bar{height:6px;background:var(--bdr);border-radius:3px;overflow:hidden}
+.fs-bar div{height:100%;background:var(--accent);border-radius:3px}
+.fs-free{font-size:.72rem;color:var(--muted);margin-top:3px}
+.tmp-list{margin-top:10px;display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto}
+.tmp-item{display:flex;gap:8px;align-items:center;font-size:.76rem}
+.tmp-item .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0 18px}
+.tile{background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px}
+.tile .v{font-size:1.3rem;font-weight:800}
+.tile .l{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.chart{position:relative;height:140px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--bdr);padding-top:14px}
+.chart .gl{position:absolute;left:0;right:0;top:14px;border-top:1px dashed rgba(255,255,255,.06)}
+.chart .ymax{position:absolute;top:-2px;left:0;font-size:.64rem;color:var(--muted)}
+.chart .col{flex:1;height:100%;display:flex;align-items:flex-end;cursor:default;position:relative}
+.chart .col:hover{background:rgba(255,255,255,.04)}
+.chart .bar{width:100%;background:#818cf8;border-radius:4px 4px 0 0;min-height:0}
+.chart-x{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin-top:4px}
+#ctip{position:fixed;z-index:1000;pointer-events:none;background:var(--card2);border:1px solid var(--bdr);border-radius:6px;padding:5px 9px;font-size:.74rem;box-shadow:0 6px 18px rgba(0,0,0,.4);display:none;white-space:nowrap}
+.hist{margin-top:8px;display:flex;flex-direction:column}
+.hrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--bdr);font-size:.8rem}
+.hrow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.hrow .t:hover{color:var(--accent)}
+.hrow .m{color:var(--muted);font-size:.72rem;white-space:nowrap}
+
 /* ── EMPTY ────────────────────────────────────────────────────────────────── */
 .empty{text-align:center;padding:68px 0;color:var(--muted)}
 .empty-ico{font-size:3rem;opacity:.45;margin-bottom:12px}
@@ -446,6 +477,37 @@ en:{
   'set.osKey':'OpenSubtitles API key','set.osKeyHint':'Create one at opensubtitles.com → Profile → API consumers.',
   'set.osUser':'OpenSubtitles username','set.osPw':'OpenSubtitles password','set.pwSaved':'•••••••• (saved, leave empty to keep)',
   'set.save':'Save','set.saved':'✓ Settings saved',
+  'st.title':'Storage status',
+  'st.hint':'Where the app writes, as seen from inside the container.',
+  'st.library':'TV shows folder',
+  'st.temp':'Temp folder',
+  'st.data':'Database & settings',
+  'st.network':'Network share',
+  'st.local':'Local disk',
+  'st.writable':'✓ Writable',
+  'st.readonly':'✗ Not writable',
+  'st.missing':'✗ Folder not found','st.notMounted':'⚠ No volume is mounted here: files are stored inside the container and are lost when it is updated or recreated. Mount a folder or network share on this path.',
+  'st.free':'{free} free of {total}',
+  'st.mount':'mounted at {m}',
+  'tmp.title':'Temp folder',
+  'tmp.hint':'Downloads in progress. Leftovers of stopped downloads and empty folders are cleaned up automatically every hour (after 6 hours of inactivity).',
+  'tmp.summary':'{size} in {files} file(s) · {empty} empty folder(s)',
+  'tmp.empty':'The temp folder is empty.',
+  'tmp.inUse':'In use',
+  'tmp.leftover':'Leftover',
+  'tmp.clean':'🧹 Clean up now',
+  'tmp.confirm':'Remove all leftovers and empty folders from the temp folder? Running downloads are not touched.',
+  'tmp.cleaned':'Removed {n} item(s) and {e} empty folder(s), freed {size}',
+  'h.title':'History',
+  'h.libEps':'Episodes in library',
+  'h.libSize':'Library size',
+  'h.done':'Completed',
+  'h.failed':'Failed',
+  'h.chart':'Downloaded per day (last 30 days)',
+  'h.tip':'{date}: {n} episode(s) · {size}',
+  'h.recent':'Recent downloads',
+  'h.none':'No downloads yet.',
+  'h.took':'took {t}',
 },
 th:{
   'nav.browse':'ค้นพบ','nav.library':'คลังซีรีส์','nav.downloads':'ดาวน์โหลด','nav.settings':'ตั้งค่า',
@@ -493,6 +555,37 @@ th:{
   'set.osKey':'API key ของ OpenSubtitles','set.osKeyHint':'สร้างได้ที่ opensubtitles.com → Profile → API consumers',
   'set.osUser':'ชื่อผู้ใช้ OpenSubtitles','set.osPw':'รหัสผ่าน OpenSubtitles','set.pwSaved':'•••••••• (บันทึกแล้ว เว้นว่างไว้เพื่อใช้ค่าเดิม)',
   'set.save':'บันทึก','set.saved':'✓ บันทึกการตั้งค่าแล้ว',
+  'st.title':'สถานะที่จัดเก็บ',
+  'st.hint':'ตำแหน่งที่แอปเขียนไฟล์ ตามที่เห็นจากภายในคอนเทนเนอร์',
+  'st.library':'โฟลเดอร์ซีรีส์',
+  'st.temp':'โฟลเดอร์ชั่วคราว',
+  'st.data':'ฐานข้อมูลและการตั้งค่า',
+  'st.network':'แชร์ผ่านเครือข่าย',
+  'st.local':'ดิสก์ในเครื่อง',
+  'st.writable':'✓ เขียนได้',
+  'st.readonly':'✗ เขียนไม่ได้',
+  'st.missing':'✗ ไม่พบโฟลเดอร์','st.notMounted':'⚠ ไม่ได้เมานต์ volume ไว้ที่พาธนี้ ไฟล์จะถูกเก็บไว้ในคอนเทนเนอร์และจะหายไปเมื่ออัปเดตหรือสร้างคอนเทนเนอร์ใหม่ กรุณาเมานต์โฟลเดอร์หรือแชร์เครือข่ายที่พาธนี้',
+  'st.free':'ว่าง {free} จาก {total}',
+  'st.mount':'เมานต์ที่ {m}',
+  'tmp.title':'โฟลเดอร์ชั่วคราว',
+  'tmp.hint':'ไฟล์ที่กำลังดาวน์โหลด ไฟล์ค้างจากการดาวน์โหลดที่หยุดไปและโฟลเดอร์ว่างจะถูกลบอัตโนมัติทุกชั่วโมง (เมื่อไม่มีการใช้งาน 6 ชั่วโมง)',
+  'tmp.summary':'{size} ใน {files} ไฟล์ · โฟลเดอร์ว่าง {empty} โฟลเดอร์',
+  'tmp.empty':'โฟลเดอร์ชั่วคราวว่างเปล่า',
+  'tmp.inUse':'กำลังใช้งาน',
+  'tmp.leftover':'ไฟล์ค้าง',
+  'tmp.clean':'🧹 ล้างตอนนี้',
+  'tmp.confirm':'ลบไฟล์ค้างและโฟลเดอร์ว่างทั้งหมดในโฟลเดอร์ชั่วคราวหรือไม่? การดาวน์โหลดที่กำลังทำงานจะไม่ถูกแตะต้อง',
+  'tmp.cleaned':'ลบ {n} รายการและโฟลเดอร์ว่าง {e} โฟลเดอร์ ได้พื้นที่คืน {size}',
+  'h.title':'ประวัติ',
+  'h.libEps':'ตอนในคลัง',
+  'h.libSize':'ขนาดคลัง',
+  'h.done':'สำเร็จ',
+  'h.failed':'ล้มเหลว',
+  'h.chart':'ปริมาณดาวน์โหลดต่อวัน (30 วันล่าสุด)',
+  'h.tip':'{date}: {n} ตอน · {size}',
+  'h.recent':'ดาวน์โหลดล่าสุด',
+  'h.none':'ยังไม่มีการดาวน์โหลด',
+  'h.took':'ใช้เวลา {t}',
 },
 nl:{
   'nav.browse':'Ontdekken','nav.library':'Bibliotheek','nav.downloads':'Downloads','nav.settings':'Instellingen',
@@ -540,11 +633,43 @@ nl:{
   'set.osKey':'OpenSubtitles API-key','set.osKeyHint':'Aan te maken op opensubtitles.com → Profiel → API consumers.',
   'set.osUser':'OpenSubtitles gebruikersnaam','set.osPw':'OpenSubtitles wachtwoord','set.pwSaved':'•••••••• (opgeslagen, leeg laten om te behouden)',
   'set.save':'Opslaan','set.saved':'✓ Instellingen opgeslagen',
+  'st.title':'Opslagstatus',
+  'st.hint':'Waar de app schrijft, zoals de container het ziet.',
+  'st.library':'TV-series-map',
+  'st.temp':'Tijdelijke map',
+  'st.data':'Database & instellingen',
+  'st.network':'Netwerkshare',
+  'st.local':'Lokale schijf',
+  'st.writable':'✓ Schrijfbaar',
+  'st.readonly':'✗ Niet schrijfbaar',
+  'st.missing':'✗ Map niet gevonden','st.notMounted':'⚠ Hier is geen volume gekoppeld: bestanden worden in de container zelf bewaard en gaan verloren bij een update of herstart van de container. Koppel een map of netwerkshare op dit pad.',
+  'st.free':'{free} vrij van {total}',
+  'st.mount':'gekoppeld op {m}',
+  'tmp.title':'Tijdelijke map',
+  'tmp.hint':'Downloads in uitvoering. Restanten van gestopte downloads en lege mappen worden elk uur automatisch opgeruimd (na 6 uur zonder activiteit).',
+  'tmp.summary':'{size} in {files} bestand(en) · {empty} lege map(pen)',
+  'tmp.empty':'De tijdelijke map is leeg.',
+  'tmp.inUse':'In gebruik',
+  'tmp.leftover':'Restant',
+  'tmp.clean':'🧹 Nu opruimen',
+  'tmp.confirm':'Alle restanten en lege mappen uit de tijdelijke map verwijderen? Lopende downloads blijven ongemoeid.',
+  'tmp.cleaned':'{n} item(s) en {e} lege map(pen) verwijderd, {size} vrijgemaakt',
+  'h.title':'Geschiedenis',
+  'h.libEps':'Afleveringen in bibliotheek',
+  'h.libSize':'Grootte bibliotheek',
+  'h.done':'Gelukt',
+  'h.failed':'Mislukt',
+  'h.chart':'Gedownload per dag (laatste 30 dagen)',
+  'h.tip':'{date}: {n} aflevering(en) · {size}',
+  'h.recent':'Recente downloads',
+  'h.none':'Nog geen downloads.',
+  'h.took':'duurde {t}',
 },
 };
 const LANGS=[['en','EN'],['th','ไทย'],['nl','NL']];
 const LOCALE={en:'en-GB',th:'th-TH',nl:'nl-BE'};
-let LANG=localStorage.getItem('lang')
+let LANG=new URLSearchParams(location.search).get('lang')
+  || localStorage.getItem('lang')
   || (navigator.language||'en').slice(0,2).replace(/^(?!th|nl).*/,'en');
 function t(key, vars){
   let s=(I18N[LANG]&&I18N[LANG][key])??I18N.en[key]??key;
@@ -601,6 +726,8 @@ function setActive(key){
 }
 function go(page, param){
   PAGE=page; window._pageParam=param;
+  const hash=page==='series'?`#series/${param}`:(page==='preview'?'':'#'+page);
+  if(hash && location.hash!==hash) history.replaceState(null,'',hash);
   setActive(page==='series'||page==='preview'?'library':page);
   window.scrollTo(0,0);
   if(page==='browse')   pageBrowse();
@@ -1163,6 +1290,10 @@ async function pageSettings(){
       <div style="margin-top:8px">${langSwitch()}</div>
     </div>
 
+    <div class="set-sec" id="sec-storage"><h3>${t('st.title')}</h3><div class="loading" style="padding:16px 0"><div class="spin"></div></div></div>
+    <div class="set-sec" id="sec-temp"><h3>${t('tmp.title')}</h3><div class="loading" style="padding:16px 0"><div class="spin"></div></div></div>
+    <div class="set-sec" id="sec-hist"><h3>${t('h.title')}</h3><div class="loading" style="padding:16px 0"><div class="spin"></div></div></div>
+
     <div class="set-sec">
       <h3>${t('set.storage')}</h3>
       <div class="hint">${t('set.storageHint')}</div>
@@ -1209,6 +1340,112 @@ async function pageSettings(){
     </div>
 
     <button class="btn btn-p" id="s-save" onclick="saveSettings()">${t('set.save')}</button>`;
+  loadStorage();
+  loadHistory();
+}
+
+function fmtBytes(b){
+  if(!b) return '0 MB';
+  const u=['B','KB','MB','GB','TB']; let i=0; let v=b;
+  while(v>=1024&&i<u.length-1){ v/=1024; i++; }
+  return (v>=100||i<2?Math.round(v):v.toFixed(1))+' '+u[i];
+}
+function fmtDur(sec){
+  if(sec==null) return '';
+  const m=Math.floor(sec/60), s=Math.round(sec%60);
+  return m?`${m}m ${s}s`:`${s}s`;
+}
+
+function fsRow(label, f){
+  if(!f) return '';
+  const badges=[];
+  if(!f.exists) badges.push(`<span class="chip cr">${t('st.missing')}</span>`);
+  else{
+    if(f.fstype) badges.push(f.network
+      ? `<span class="chip cb">🌐 ${t('st.network')} · ${esc(f.fstype)}</span>`
+      : `<span class="chip cm">💽 ${t('st.local')} · ${esc(f.fstype)}</span>`);
+    badges.push(f.writable?`<span class="chip cg">${t('st.writable')}</span>`:`<span class="chip cr">${t('st.readonly')}</span>`);
+  }
+  const warn=f.not_mounted?`<div class="eerr" style="margin:6px 0 0;font-family:inherit">${t('st.notMounted')}</div>`:'';
+  const pct=f.total?Math.round(f.used/f.total*100):null;
+  return `<div class="fs-row">
+    <div class="fs-head"><span class="fs-name">${label}</span><span class="fs-badges">${badges.join('')}</span></div>
+    <div class="fs-path">${esc(f.path)}${f.mount_point&&f.mount_point!==f.path?` · ${t('st.mount',{m:esc(f.mount_point)})}`:''}</div>
+    ${pct!=null?`<div class="fs-bar" title="${pct}%"><div style="width:${pct}%"></div></div>
+      <div class="fs-free">${t('st.free',{free:fmtBytes(f.free),total:fmtBytes(f.total)})}</div>`:''}
+    ${warn}
+  </div>`;
+}
+
+async function loadStorage(){
+  let st;
+  try{ st=await api('GET','/storage'); }catch(e){ return; }
+  const sec=document.getElementById('sec-storage'); if(!sec) return;
+  sec.innerHTML=`<h3>${t('st.title')}</h3><div class="hint">${t('st.hint')}</div>
+    ${fsRow(t('st.library'),st.library)}${fsRow(t('st.temp'),st.temp)}${fsRow(t('st.data'),st.data)}`;
+  const tp=st.temp, tsec=document.getElementById('sec-temp'); if(!tsec) return;
+  const items=(tp.items||[]).slice(0,30).map(i=>`<div class="tmp-item">
+      <span class="chip ${i.active?'cb':'cw'}">${i.active?t('tmp.inUse'):t('tmp.leftover')}</span>
+      <span class="n" title="${esc(i.name)}">${esc(i.name)}</span>
+      <span class="m" style="color:var(--muted)">${fmtBytes(i.size)}</span></div>`).join('');
+  tsec.innerHTML=`<h3>${t('tmp.title')}</h3><div class="hint">${t('tmp.hint')}</div>
+    <div style="font-size:.85rem">${(tp.files||tp.empty_dirs)?t('tmp.summary',{size:fmtBytes(tp.size),files:tp.files,empty:tp.empty_dirs}):t('tmp.empty')}</div>
+    ${items?`<div class="tmp-list">${items}</div>`:''}
+    <div style="margin-top:12px"><button class="btn btn-g btn-sm" id="tmp-clean" onclick="cleanTemp()">${t('tmp.clean')}</button></div>`;
+}
+
+async function cleanTemp(){
+  if(!confirm(t('tmp.confirm'))) return;
+  const b=document.getElementById('tmp-clean'); if(b) b.disabled=true;
+  try{
+    const r=await api('POST','/storage/cleanup');
+    toast(t('tmp.cleaned',{n:r.removed,e:r.empty_dirs,size:fmtBytes(r.freed)}));
+  }catch(e){ toast(t('c.error')+e.message,'err'); }
+  loadStorage();
+}
+
+async function loadHistory(){
+  let h;
+  try{ h=await api('GET','/stats?days=30'); }catch(e){ return; }
+  const sec=document.getElementById('sec-hist'); if(!sec) return;
+  const c=h.counts||{};
+  const days=h.per_day||[];
+  const max=Math.max(...days.map(d=>d.bytes),0);
+  const loc=LOCALE[LANG];
+  const dayLbl=d=>new Date(d+'T12:00:00').toLocaleDateString(loc,{day:'numeric',month:'short'});
+  const bars=days.map(d=>{
+    const hpct=max?Math.max(d.bytes?2:0,Math.round(d.bytes/max*100)):0;
+    const tip=t('h.tip',{date:dayLbl(d.date),n:d.count,size:fmtBytes(d.bytes)});
+    return `<div class="col" data-tip="${esc(tip)}" aria-label="${esc(tip)}" onmousemove="ctip(event,this)" onclick="ctip(event,this)" onmouseleave="ctip(null)"><div class="bar" style="height:${hpct}%"></div></div>`;
+  }).join('');
+  const recent=(h.recent||[]).map(r=>`<div class="hrow">
+      <span class="chip ${r.status==='completed'?'cg':'cr'}">${r.status==='completed'?t('a.completed'):t('a.failed')}</span>
+      <span class="t" onclick="go('series',${r.series_id})" title="${esc(r.error||'')}">${esc(r.series_title)} — ${t('ep.n',{n:r.episode_number})}</span>
+      <span class="m">${r.size?fmtBytes(r.size):''}${r.seconds?' · '+t('h.took',{t:fmtDur(r.seconds)}):''}</span>
+      <span class="m">${fmtDate(r.completed_at||r.started_at)}</span></div>`).join('');
+  sec.innerHTML=`<h3>${t('h.title')}</h3>
+    <div class="tiles">
+      <div class="tile"><div class="v">${h.library_episodes}</div><div class="l">${t('h.libEps')}</div></div>
+      <div class="tile"><div class="v">${fmtBytes(h.library_bytes)}</div><div class="l">${t('h.libSize')}</div></div>
+      <div class="tile"><div class="v" style="color:var(--ok)">${c.completed||0}</div><div class="l">${t('h.done')}</div></div>
+      <div class="tile"><div class="v" style="color:${c.failed?'var(--rose)':'inherit'}">${c.failed||0}</div><div class="l">${t('h.failed')}</div></div>
+    </div>
+    <div class="sec-lbl" style="margin-bottom:6px">${t('h.chart')}</div>
+    <div class="chart" role="img" aria-label="${esc(t('h.chart'))}">
+      <div class="gl"></div><div class="ymax">${fmtBytes(max)}</div>${bars}
+    </div>
+    <div class="chart-x"><span>${days.length?dayLbl(days[0].date):''}</span><span>${days.length?dayLbl(days[days.length-1].date):''}</span></div>
+    <div class="sec-lbl" style="margin:18px 0 0">${t('h.recent')}</div>
+    <div class="hist">${recent||`<div class="hint" style="padding-top:8px">${t('h.none')}</div>`}</div>`;
+}
+
+function ctip(ev, el){
+  let tip=document.getElementById('ctip');
+  if(!tip){ tip=document.createElement('div'); tip.id='ctip'; document.body.appendChild(tip); }
+  if(!ev){ tip.style.display='none'; return; }
+  tip.textContent=el.dataset.tip; tip.style.display='block';
+  const x=Math.min(ev.clientX+12, window.innerWidth-tip.offsetWidth-8);
+  tip.style.left=x+'px'; tip.style.top=(ev.clientY-36)+'px';
 }
 
 async function saveSettings(){
@@ -1238,7 +1475,12 @@ async function checkNow(){ await api('POST','/check-now'); toast(t('t.checkAll')
 document.getElementById('lang-top').innerHTML=langSwitch();
 applyStaticI18n();
 startSSE();
-go('browse');
+(()=>{
+  const [pg,arg]=location.hash.slice(1).split('/');
+  if(pg==='series'&&arg) go('series',Number(arg));
+  else if(['browse','library','activity','settings'].includes(pg)) go(pg);
+  else go('browse');
+})();
 </script>
 </body>
 </html>

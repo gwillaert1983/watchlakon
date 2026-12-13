@@ -22,6 +22,8 @@ from .database import (DEFAULT_SETTINGS, Download, Episode, Series, create_db_an
                        engine, get_session, get_settings, save_settings)
 from .scheduler import (cancel_downloads, check_via_mrss, episode_files, force_check_all, queue_download, refresh_series, reset_download_limit,
                         resume_interrupted_downloads, start_scheduler)
+from .storage import (backfill_sizes, cleanup_temp, download_stats, folder_status,
+                      temp_report)
 from .scraper import (HEADERS, get_all_series, get_episode_page_meta, get_qualities,
                       get_stream_info,
                       get_recent_series, get_series_episodes, invalidate_sitemap,
@@ -37,6 +39,7 @@ async def lifespan(app: FastAPI):
     create_db_and_tables()
     start_scheduler()
     resume_interrupted_downloads()
+    backfill_sizes()
     yield
 
 
@@ -395,6 +398,29 @@ def update_settings(body: dict[str, str | bool | int]):
 
     save_settings(values)
     return read_settings()
+
+
+# ── storage & statistics ──────────────────────────────────────────────────────
+
+@app.get("/api/storage")
+def storage_status():
+    st = get_settings()
+    return {
+        "library": folder_status(st["library_path"]),
+        "temp": temp_report(),
+        "data": folder_status(str(Path(os.getenv("DATABASE_URL", "sqlite:////data/x.db")
+                                       .split("sqlite:///", 1)[-1]).parent)),
+    }
+
+
+@app.post("/api/storage/cleanup")
+def storage_cleanup():
+    return cleanup_temp(min_age_hours=0)
+
+
+@app.get("/api/stats")
+def stats(days: int = 30):
+    return download_stats(max(7, min(days, 365)))
 
 
 # ── manual check ──────────────────────────────────────────────────────────────

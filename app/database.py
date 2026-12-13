@@ -37,6 +37,7 @@ class Download(SQLModel, table=True):
     status: str = "queued"
     progress: float = 0.0
     error: str | None = None
+    size: int | None = None          # bytes of the finished video
     started_at: datetime | None = None
     completed_at: datetime | None = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
@@ -50,7 +51,7 @@ def create_db_and_tables():
 def _migrate():
     """Add columns that newer versions introduced to existing SQLite tables."""
     from sqlalchemy import inspect, text
-    added = {"episode": {"quality": "VARCHAR"}}
+    added = {"episode": {"quality": "VARCHAR"}, "download": {"size": "INTEGER"}}
     insp = inspect(engine)
     with engine.begin() as conn:
         for table, cols in added.items():

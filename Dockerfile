@@ -24,7 +24,6 @@ ENV DATABASE_URL=sqlite:////data/watchlakon.db \
 
 # /data = database + cover cache, /tv = finished episodes (Plex), /downloads = in progress
 RUN mkdir -p /data /tv /downloads && chmod 777 /data /tv /downloads
-VOLUME ["/data", "/tv", "/downloads"]
 
 EXPOSE 8000
 

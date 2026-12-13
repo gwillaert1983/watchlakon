@@ -85,6 +85,10 @@ async def _do_download(download_id: int):
                 return
             ep2.downloaded, ep2.file_path, ep2.quality = True, file_path, quality
             d2.status, d2.progress, d2.completed_at = "completed", 100.0, datetime.utcnow()
+            try:
+                d2.size = Path(file_path).stat().st_size
+            except OSError:
+                pass
             s.commit()
         logger.info("Completed: %s ep%02d", title, number)
 
@@ -261,6 +265,17 @@ async def check_via_mrss():
             await queue_download(ep.id)
 
 
+def cleanup_temp_job():
+    from .storage import cleanup_temp
+    try:
+        result = cleanup_temp(min_age_hours=6)
+        if result["removed"]:
+            logger.info("Temp cleanup: removed %d item(s), %d bytes",
+                        result["removed"], result["freed"])
+    except Exception as exc:
+        logger.warning("Temp cleanup failed: %s", exc)
+
+
 def start_scheduler():
     interval_hours = int(os.getenv("CHECK_INTERVAL_HOURS", "6"))
 
@@ -276,6 +291,13 @@ def start_scheduler():
         "interval",
         hours=interval_hours,
         id="full_check",
+        replace_existing=True,
+    )
+    scheduler.add_job(
+        cleanup_temp_job,
+        "interval",
+        hours=1,
+        id="temp_cleanup",
         replace_existing=True,
     )
     scheduler.start()
