@@ -11,10 +11,11 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8000"
-    # Run as the user that owns your media folders (find it with: id <username>).
-    # Remove this line to run as root.
-    user: "${PUID:-1000}:${PGID:-1000}"
     environment:
+      # The app runs as this user/group and makes /data and /downloads theirs.
+      # Use the owner of your media folders (find it with: id <username>).
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
       TZ: ${TZ:-Europe/Brussels}
       CHECK_INTERVAL_HOURS: "6"   # full check of every followed series; the RSS feed is checked every 30 min
     volumes:

@@ -57,6 +57,11 @@ Then open `http://<server>:8000`.
 
 `PUID`/`PGID` should be the user that owns your media folders, so Plex can read the files and WatchLakon can write them. Run `id <username>` on the server to find them.
 
+The container starts as root only to prepare the folders, then runs the app as `PUID:PGID`:
+- **`/data` and `/downloads`:** ownership is set to `PUID:PGID`.
+- **`/tv`:** only the top folder gets that owner; your existing media is never changed.
+- **Missing folders:** Docker creates host folders that don't exist yet, owned by root. That is handled too.
+
 ## Install with Portainer
 
 The image is built automatically by GitHub Actions and published as
@@ -81,6 +86,15 @@ The image is built automatically by GitHub Actions and published as
    ```
 
 4. **Deploy.** Click **Deploy the stack**. To update later, open the stack, click **Pull and redeploy**, and enable *Re-pull image*.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `unable to open database file` or `/data is not writable` in the logs | The container runs as a user that can't write the folder. Remove any `user:` line from the stack and use `PUID`/`PGID`, or run `chown -R <uid>:<gid>` on the host folder. |
+| Port 8000 already in use | Change the left number of the port, e.g. `"8090:8000"`. |
+| Plex doesn't show new episodes | Scan the library, or enable *Scan my library automatically* in Plex. |
+| A download stays at a low percentage | The site's mirrors are sometimes slow; the downloader switches mirrors automatically. Check the episode details for the error message if it fails. |
 
 ## Plex
 
