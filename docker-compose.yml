@@ -10,7 +10,7 @@ services:
     container_name: watchlakon
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "8090:8000"   # 8000 on the host is often taken by Portainer
     environment:
       # The app runs as this user/group and makes /data and /downloads theirs.
       # Use the owner of your media folders (find it with: id <username>).

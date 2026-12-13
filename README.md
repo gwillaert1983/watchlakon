@@ -53,7 +53,7 @@ cp .env.example .env        # set your folders, PUID/PGID and time zone
 docker compose up -d --build
 ```
 
-Then open `http://<server>:8000`.
+Then open `http://<server>:8090`.
 
 `PUID`/`PGID` should be the user that owns your media folders, so Plex can read the files and WatchLakon can write them. Run `id <username>` on the server to find them.
 
@@ -92,7 +92,7 @@ The image is built automatically by GitHub Actions and published as
 | Symptom | Fix |
 |---|---|
 | `unable to open database file` or `/data is not writable` in the logs | The container runs as a user that can't write the folder. Remove any `user:` line from the stack and use `PUID`/`PGID`, or run `chown -R <uid>:<gid>` on the host folder. |
-| Port 8000 already in use | Change the left number of the port, e.g. `"8090:8000"`. |
+| Container stays in *created*, Portainer shows "Request failed with status code 500" | Usually the host port is taken. Portainer itself uses 8000, so the stack maps `8090:8000`. Pick another left-hand number if 8090 is taken too. Run `docker start watchlakon` on the server to see the exact reason. |
 | Plex doesn't show new episodes | Scan the library, or enable *Scan my library automatically* in Plex. |
 | A download stays at a low percentage | The site's mirrors are sometimes slow; the downloader switches mirrors automatically. Check the episode details for the error message if it fails. |
 
