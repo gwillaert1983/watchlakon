@@ -1,1 +1,148 @@
-# watchlakon
+# WatchLakon
+
+A small Sonarr-style manager for Thai lakorn series from **watchlakorn.org**.
+Follow a series and WatchLakon downloads every episode, picks up new ones as they
+appear, and stores them with Plex naming so Plex recognises them straight away.
+
+The web interface works on desktop and mobile and is available in **English**, **Thai (ไทย)** and **Dutch**.
+
+## Features
+
+- **Discover**: recent series plus search across every series on the site.
+- **Preview before adding**: clicking a cover opens a preview with the episode list.
+  - *Add & follow* downloads everything and keeps watching for new episodes.
+  - *Add only* adds the series without downloading anything.
+- **Automatic checks**:
+  - the site's RSS feed every 30 minutes
+  - a full check of every followed series every 6 hours (configurable)
+  - a manual **Search for new episodes** button per series, and one for all series at once
+- **Episode details**:
+  - duration, publication date and view count
+  - available and downloaded quality
+  - subtitles on disk, file size and path
+  - full error message when a download failed
+  - retry and re-download buttons
+- **Live progress** for downloads, with a configurable number of simultaneous downloads.
+- **Plex layout**: `Series/Season 01/Series - S01E01.mp4`.
+- **Temp folder**: downloads land in a temp folder and only move into the TV folder when complete, so Plex never sees half-finished files.
+- **Subtitles**:
+  - included automatically when a stream has them (watchlakorn itself rarely does)
+  - optional fallback to OpenSubtitles.com
+  - saved as `Series - S01E01.en.srt` next to the video
+
+## Folders
+
+The container uses three folders. You mount each one to a folder on your server:
+
+| In the container | What goes there | Example on the host |
+|---|---|---|
+| `/data` | Database, settings, cached cover images | `/srv/watchlakon/config` |
+| `/tv` | **Finished episodes.** Add this folder to Plex as a *TV Shows* library. | `/srv/media/lakorn` |
+| `/downloads` | Downloads in progress. Emptied automatically when an episode is complete. | `/srv/downloads/watchlakon` |
+
+- **Same disk:** if `/tv` and `/downloads` are on the same disk, the move at the end is instant.
+- **Different disks:** this also works; the file is then copied, which takes a moment.
+- **Changing the paths:** the in-container paths can be changed later under **Settings → Storage**. Normally you leave them at `/tv` and `/downloads` and change only the host side of the volume.
+
+## Install with Docker Compose
+
+```bash
+git clone https://github.com/gwillaert1983/watchlakon.git
+cd watchlakon
+cp .env.example .env        # set your folders, PUID/PGID and time zone
+docker compose up -d --build
+```
+
+Then open `http://<server>:8000`.
+
+`PUID`/`PGID` should be the user that owns your media folders, so Plex can read the files and WatchLakon can write them. Run `id <username>` on the server to find them.
+
+## Install with Portainer
+
+The image is built automatically by GitHub Actions and published as
+`ghcr.io/gwillaert1983/watchlakon:latest` (amd64 and arm64).
+
+1. **Registry (only if the image is private).** Check the visibility under the repository's *Packages* on GitHub. A public image needs no login. For a private one:
+   1. Create a GitHub personal access token with the `read:packages` scope.
+   2. In Portainer, open **Registries → Add registry → Custom**.
+   3. Set URL `ghcr.io`, your GitHub username, and the token as password.
+2. **Create the stack.** Go to **Stacks → Add stack** and choose one of these:
+   - **Web editor:** paste the contents of [`docker-compose.yml`](docker-compose.yml). Remove the `build: .` line, because Portainer pulls the image.
+   - **Repository:** URL `https://github.com/gwillaert1983/watchlakon`, compose path `docker-compose.yml`. For a private repository, enable authentication with your username and token.
+3. **Environment variables.** Add these under *Environment variables*, with your own values:
+
+   ```
+   CONFIG_PATH=/srv/watchlakon/config
+   TV_PATH=/srv/media/lakorn
+   DOWNLOADS_PATH=/srv/downloads/watchlakon
+   PUID=1000
+   PGID=1000
+   TZ=Europe/Brussels
+   ```
+
+4. **Deploy.** Click **Deploy the stack**. To update later, open the stack, click **Pull and redeploy**, and enable *Re-pull image*.
+
+## Plex
+
+1. Add a library of type **TV Shows** pointing to the folder you mounted on `/tv`.
+2. Use the *Plex Series* scanner with the *Plex TV Series* or *Personal Media Shows* agent. Lakorns are often not in the online databases; *Personal Media Shows* then simply uses the folder and file names.
+3. Subtitles next to the video, such as `.en.srt` and `.th.srt`, are picked up automatically.
+
+## Settings
+
+Everything below is set in the web interface under **Settings**:
+
+| Setting | Default | Notes |
+|---|---|---|
+| Language | browser language | English, ไทย, Nederlands |
+| TV shows folder | `/tv` | Finished episodes |
+| Temp folder | `/downloads` | Incomplete downloads |
+| Simultaneous downloads | 2 | 1–10 |
+| Subtitles | on, `en,th` | Language codes, comma-separated |
+| OpenSubtitles | empty | API key, username and password from opensubtitles.com. Free accounts have a daily download limit. |
+
+Environment variables set the defaults before anything has been saved in the interface:
+
+| Variable | Default |
+|---|---|
+| `LIBRARY_PATH` | `/tv` |
+| `TEMP_PATH` | `/downloads` |
+| `CHECK_INTERVAL_HOURS` | `6` |
+| `DATABASE_URL` | `sqlite:////data/watchlakon.db` |
+| `COVER_CACHE` | `/data/covers` |
+
+The OpenSubtitles password is stored in plain text in the SQLite database in `/data`. The API never sends it back to the browser.
+
+## Running locally (development)
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+DATABASE_URL=sqlite:///./data/watchlakon.db COVER_CACHE=./data/covers \
+LIBRARY_PATH=$PWD/tv TEMP_PATH=$PWD/downloads \
+.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+## How it works
+
+- watchlakorn.org has no series pages. The full episode list of every series comes from `sitemap.php`, cached for 30 minutes. A forced search skips the cache.
+- New episodes are also picked up from the site's RSS feed.
+- Each episode's stream is an HLS playlist that **yt-dlp** downloads in the best available quality, usually 720p.
+- Cover images are served through the app and cached in `/data/covers`.
+
+## Project layout
+
+```
+app/
+  main.py        FastAPI app and REST API
+  scraper.py     watchlakorn.org: sitemap, RSS, stream info, episode metadata
+  downloader.py  yt-dlp download, move from temp to library, subtitles
+  scheduler.py   download queue and periodic checks (APScheduler)
+  subtitles.py   stream subtitles and OpenSubtitles fallback
+  database.py    SQLite models and settings
+  static/index.html  single-page web interface (en / th / nl)
+```
+
+## Disclaimer
+
+This is a personal project. Only download content you are allowed to download in your country, and respect the website's terms of use.

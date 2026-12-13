@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WatchLakon</title>
+<style>
+:root {
+  --bg:      #0f0f17;
+  --surf:    #17172a;
+  --card:    #1e1e30;
+  --card2:   #252538;
+  --bdr:     rgba(255,255,255,.07);
+  --accent:  #818cf8;
+  --rose:    #f43f5e;
+  --text:    #f1f1f8;
+  --muted:   #7878a0;
+  --ok:      #34d399;
+  --warn:    #fbbf24;
+  --err:     #f87171;
+  --r:       10px;
+  --nh:      56px;
+  --bh:      68px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:15px;line-height:1.5;padding-bottom:var(--bh)}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font:inherit}
+img{display:block;max-width:100%}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--surf)}
+::-webkit-scrollbar-thumb{background:var(--card2);border-radius:3px}
+
+/* ── TOP NAV ──────────────────────────────────────────────────────────────── */
+.tnav{
+  position:fixed;top:0;left:0;right:0;z-index:300;height:var(--nh);
+  background:rgba(15,15,23,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 20px;gap:0;
+}
+.brand{font-size:1.15rem;font-weight:800;letter-spacing:-.5px;color:var(--accent);
+  cursor:pointer;user-select:none;margin-right:28px;white-space:nowrap}
+.brand span{color:var(--text)}
+.tnav-tabs{display:flex;gap:2px;flex:1}
+.ttab{
+  padding:7px 14px;border-radius:8px;border:none;background:transparent;
+  color:var(--muted);font-size:.875rem;font-weight:500;
+  display:flex;align-items:center;gap:5px;transition:color .15s,background .15s;
+}
+.ttab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.ttab.active{color:var(--accent);background:rgba(129,140,248,.12)}
+.ttab .dot{
+  min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:var(--rose);color:#fff;font-size:.62rem;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.tnav-right{display:flex;gap:6px;margin-left:auto}
+.ibtn{
+  width:34px;height:34px;border-radius:8px;border:none;background:transparent;
+  color:var(--muted);display:flex;align-items:center;justify-content:center;
+  transition:color .15s,background .15s;
+}
+.ibtn:hover{color:var(--text);background:rgba(255,255,255,.07)}
+.ibtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+
+/* ── BOTTOM NAV ───────────────────────────────────────────────────────────── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  height:var(--bh);display:none;
+  background:rgba(23,23,42,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--bdr);align-items:stretch;
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+.btab{
+  flex:1;border:none;background:transparent;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;font-size:.62rem;font-weight:500;padding-top:4px;
+  transition:color .15s;position:relative;
+}
+.btab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.btab.active{color:var(--accent)}
+.btab .dot{
+  position:absolute;top:5px;right:calc(50% - 20px);
+  min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  background:var(--rose);color:#fff;font-size:.6rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── MAIN ─────────────────────────────────────────────────────────────────── */
+#app{
+  padding-top:calc(var(--nh) + 24px);
+  padding-left:20px;padding-right:20px;padding-bottom:40px;
+  max-width:1400px;margin:0 auto;
+}
+
+/* ── PAGE HEADER ──────────────────────────────────────────────────────────── */
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:10px;flex-wrap:wrap}
+.ph-title{font-size:1.35rem;font-weight:700}
+.ph-sub{color:var(--muted);font-size:.78rem;margin-top:1px}
+
+/* ── BUTTONS ──────────────────────────────────────────────────────────────── */
+.btn{
+  padding:9px 18px;border-radius:8px;border:none;font-size:.875rem;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:opacity .15s,transform .1s;
+}
+.btn:active{transform:scale(.97)}
+.btn:hover{opacity:.87}
+.btn-p{background:var(--accent);color:#fff}
+.btn-g{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--bdr)}
+.btn-d{background:rgba(244,63,94,.12);color:var(--rose);border:1px solid rgba(244,63,94,.2)}
+.btn-sm{padding:6px 12px;font-size:.8rem}
+
+/* ── SEARCH BOX ───────────────────────────────────────────────────────────── */
+.sbox{display:flex;gap:8px;margin-bottom:20px}
+.sinput{
+  flex:1;padding:11px 16px;background:var(--surf);border:1px solid var(--bdr);
+  border-radius:8px;color:var(--text);font-size:.95rem;outline:none;
+  transition:border-color .15s;
+}
+.sinput:focus{border-color:var(--accent)}
+.sinput::placeholder{color:var(--muted)}
+
+/* ── POSTER GRID ──────────────────────────────────────────────────────────── */
+.pgrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+  gap:14px;
+}
+/* poster card */
+.pc{
+  border-radius:var(--r);overflow:hidden;
+  background:var(--card);border:1px solid var(--bdr);
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+  position:relative;
+}
+.pc:hover{transform:translateY(-5px);box-shadow:0 14px 36px rgba(0,0,0,.55)}
+.pc.mon{border-color:rgba(129,140,248,.4)}
+/* poster image area */
+.pc-img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--surf);display:block}
+.pc-ph{
+  width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;
+  font-weight:700;font-size:.9rem;text-align:center;padding:12px;
+  letter-spacing:.3px;
+}
+/* gradient + title overlay */
+.pc-ov{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 55%,transparent 100%);
+  padding:12px 10px 10px;
+}
+.pc-name{font-size:.77rem;font-weight:600;line-height:1.3;color:#fff}
+.pc-meta{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+/* corner badges */
+.pc-badge{
+  position:absolute;top:8px;left:8px;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
+  border-radius:5px;padding:2px 7px;
+  font-size:.62rem;font-weight:700;color:#fff;letter-spacing:.3px;
+}
+.pc-mon-dot{
+  position:absolute;top:8px;right:8px;
+  width:9px;height:9px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--bg);
+  box-shadow:0 0 6px var(--accent);
+}
+
+/* ── CHIPS ────────────────────────────────────────────────────────────────── */
+.chip{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 8px;border-radius:5px;font-size:.68rem;font-weight:600;
+}
+.cg{background:rgba(52,211,153,.14);color:var(--ok)}
+.cw{background:rgba(251,191,36,.14);color:var(--warn)}
+.cr{background:rgba(244,63,94,.14);color:var(--rose)}
+.cm{background:rgba(120,120,160,.12);color:var(--muted)}
+.cb{background:rgba(129,140,248,.14);color:var(--accent)}
+
+/* ── SEARCH RESULTS ───────────────────────────────────────────────────────── */
+.slist{display:flex;flex-direction:column;gap:9px}
+.srow{
+  background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+  display:flex;gap:12px;padding:11px;align-items:center;
+  transition:border-color .15s;
+}
+.srow:hover{border-color:rgba(129,140,248,.35)}
+.srow-img{width:48px;height:72px;border-radius:6px;object-fit:cover;background:var(--surf);flex-shrink:0}
+.srow-ph{
+  width:48px;height:72px;border-radius:6px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.75rem;text-align:center;
+}
+.srow-info{flex:1;min-width:0}
+.srow-title{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow-slug{color:var(--muted);font-size:.75rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── DETAIL ───────────────────────────────────────────────────────────────── */
+.d-bg{position:fixed;top:0;left:0;right:0;height:320px;z-index:-1;overflow:hidden;pointer-events:none}
+.d-bg img{width:100%;height:100%;object-fit:cover;filter:blur(48px) brightness(.28);transform:scale(1.1)}
+.d-bg-g{position:absolute;bottom:0;left:0;right:0;height:160px;background:linear-gradient(transparent,var(--bg))}
+.d-hero{position:relative;z-index:1;display:flex;gap:26px;align-items:flex-start;margin-bottom:28px}
+.d-poster{width:154px;flex-shrink:0;border-radius:var(--r);aspect-ratio:2/3;object-fit:cover;background:var(--surf);box-shadow:0 18px 52px rgba(0,0,0,.65)}
+.d-poster-ph{
+  width:154px;flex-shrink:0;border-radius:var(--r);aspect-ratio:2/3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;font-weight:700;font-size:1rem;text-align:center;padding:16px;
+  box-shadow:0 18px 52px rgba(0,0,0,.65);
+}
+.d-info{flex:1;padding-top:6px}
+.d-title{font-size:1.55rem;font-weight:800;line-height:1.2;margin-bottom:6px}
+.d-slug{color:var(--muted);font-size:.78rem;margin-bottom:16px}
+.d-stats{display:flex;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.dstat .v{font-size:1.4rem;font-weight:800}
+.dstat .l{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.d-acts{display:flex;gap:7px;flex-wrap:wrap}
+.mon-btn{
+  padding:8px 18px;border-radius:8px;border:none;
+  font-size:.875rem;font-weight:700;display:flex;align-items:center;gap:5px;
+  transition:opacity .15s;
+}
+.mon-btn:hover{opacity:.87}
+.mon-on{background:var(--rose);color:#fff}
+.mon-off{background:rgba(255,255,255,.08);color:var(--muted);border:1px solid var(--bdr)}
+
+/* ── EPISODE TABLE ────────────────────────────────────────────────────────── */
+.sec-lbl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px}
+.etab{width:100%;border-collapse:collapse}
+.etab th{text-align:left;padding:8px 10px;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bdr)}
+.etab td{padding:10px 10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.etab tr:last-child td{border-bottom:none}
+.etab tr:hover td{background:rgba(255,255,255,.025)}
+.ep-n{color:var(--muted);font-weight:700;font-size:.82rem;width:36px}
+.pbar{height:4px;background:var(--bdr);border-radius:2px;overflow:hidden;margin-bottom:3px}
+.pbar-f{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+.pbar-pct{font-size:.64rem;color:var(--muted)}
+
+
+/* ── EPISODE LIST ─────────────────────────────────────────────────────────── */
+.elist{display:flex;flex-direction:column;gap:8px}
+.erow{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;transition:border-color .15s}
+.erow.open{border-color:rgba(129,140,248,.45)}
+.ehead{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+.ehead:hover{background:rgba(255,255,255,.025)}
+.enum{width:34px;flex-shrink:0;font-weight:800;color:var(--muted);font-size:.9rem;text-align:center}
+.emain{flex:1;min-width:0}
+.etitle{font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.eprog{width:110px;flex-shrink:0}
+.echev{width:16px;height:16px;flex-shrink:0;fill:none;stroke:var(--muted);stroke-width:2.5;transition:transform .2s}
+.erow.open .echev{transform:rotate(180deg)}
+.ebody{display:none;border-top:1px solid var(--bdr);padding:14px;gap:16px}
+.erow.open .ebody{display:flex}
+.ethumb{width:240px;flex-shrink:0;aspect-ratio:16/9;border-radius:8px;object-fit:cover;background:var(--surf)}
+.einfo{flex:1;min-width:0}
+.egrid{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:.82rem;margin-bottom:14px}
+.egrid dt{color:var(--muted)}
+.egrid dd{min-width:0;overflow-wrap:anywhere}
+.eerr{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25);color:var(--rose);border-radius:8px;padding:9px 11px;font-size:.76rem;font-family:ui-monospace,Menlo,monospace;margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.eacts{display:flex;gap:7px;flex-wrap:wrap}
+.epath{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;color:var(--muted)}
+
+/* ── ACTIVITY ─────────────────────────────────────────────────────────────── */
+.alist{display:flex;flex-direction:column;gap:9px}
+.acard{
+  background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+  padding:13px 15px;display:flex;gap:12px;align-items:center;
+}
+.a-img{width:34px;height:51px;border-radius:5px;object-fit:cover;background:var(--surf);flex-shrink:0}
+.a-ph{width:34px;height:51px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.a-info{flex:1;min-width:0}
+.a-title{font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.a-title:hover{color:var(--accent)}
+.a-sub{font-size:.73rem;color:var(--muted);margin-top:1px}
+.a-prog{width:96px;flex-shrink:0}
+
+/* ── SETTINGS ───────────────────────────────────────────────────────────── */
+.set-sec{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:18px;margin-bottom:16px;max-width:680px}
+.set-sec h3{font-size:.95rem;font-weight:700;margin-bottom:4px}
+.set-sec .hint{color:var(--muted);font-size:.78rem;margin-bottom:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field .sinput{width:100%}
+.field small{display:block;color:var(--muted);font-size:.72rem;margin-top:4px}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:.88rem}
+.switch input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* ── LANGUAGE SWITCH ──────────────────────────────────────────────────────── */
+.lang-sw{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:8px;padding:2px;gap:2px}
+.lang-sw button{border:none;background:transparent;color:var(--muted);font-size:.75rem;font-weight:700;padding:4px 9px;border-radius:6px}
+.lang-sw button.on{background:var(--accent);color:#fff}
+
+/* ── PREVIEW ──────────────────────────────────────────────────────────────── */
+.pv-eps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pv-ep{background:var(--card);border:1px solid var(--bdr);border-radius:6px;padding:4px 10px;font-size:.78rem;color:var(--muted)}
+.pv-acts{display:flex;flex-direction:column;gap:8px;max-width:420px}
+.pv-acts small{color:var(--muted);font-size:.72rem;margin:-4px 0 4px 2px}
+
+/* ── EMPTY ────────────────────────────────────────────────────────────────── */
+.empty{text-align:center;padding:68px 0;color:var(--muted)}
+.empty-ico{font-size:3rem;opacity:.45;margin-bottom:12px}
+.empty h3{font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:5px}
+.empty p{font-size:.85rem}
+
+/* ── SPINNER / LOADING ────────────────────────────────────────────────────── */
+.spin{display:inline-block;width:20px;height:20px;border:2.5px solid var(--bdr);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{display:flex;align-items:center;justify-content:center;padding:56px 0;gap:10px;color:var(--muted);font-size:.875rem}
+
+/* ── BACK ─────────────────────────────────────────────────────────────────── */
+.back{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:.82rem;cursor:pointer;margin-bottom:18px}
+.back:hover{color:var(--text)}
+.back svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5}
+
+/* ── TOAST ────────────────────────────────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:calc(var(--bh) + 10px);right:14px;z-index:999;
+  background:var(--card2);border:1px solid var(--bdr);border-radius:10px;
+  padding:10px 16px;font-size:.82rem;box-shadow:0 8px 24px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;
+  pointer-events:none;max-width:280px;
+}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.ok {border-color:rgba(52,211,153,.4);color:var(--ok)}
+#toast.err{border-color:rgba(248,113,113,.4);color:var(--err)}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────────────── */
+@media(max-width:620px){
+  .tnav-tabs,.tnav-right{display:none}
+  .bnav{display:flex}
+  #app{padding-top:calc(var(--nh) + 14px);padding-left:12px;padding-right:12px}
+  .pgrid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .d-hero{flex-direction:column;gap:14px}
+  .d-poster,.d-poster-ph{width:116px}
+  .d-title{font-size:1.25rem}
+  .ehead{padding:10px 11px;gap:9px}
+  .eprog{width:64px}
+  .ebody{flex-direction:column}
+  .ethumb{width:100%}
+}
+@media(min-width:621px) and (max-width:860px){.pgrid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}}
+</style>
+</head>
+<body>
+
+<!-- top nav -->
+<nav class="tnav">
+  <div class="brand" onclick="go('browse')">▶ Watch<span>Lakon</span></div>
+  <div class="tnav-tabs">
+    <button class="ttab" id="tn-browse" onclick="go('browse')">
+      <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span data-i18n="nav.browse">Discover</span>
+    </button>
+    <button class="ttab" id="tn-library" onclick="go('library')">
+      <svg width="15" height="15" viewBox="0 0 24 24"><rect x="2" y="7" width="4" height="17"/><rect x="9" y="4" width="4" height="20"/><rect x="16" y="2" width="4" height="22"/></svg><span data-i18n="nav.library">Library</span>
+    </button>
+    <button class="ttab" id="tn-activity" onclick="go('activity')">
+      <svg width="15" height="15" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="nav.downloads">Downloads</span>
+      <span class="dot" id="db1" style="display:none">0</span>
+    </button>
+    <button class="ttab" id="tn-settings" onclick="go('settings')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span data-i18n="nav.settings">Settings</span>
+    </button>
+  </div>
+  <div class="tnav-right">
+    <div id="lang-top"></div>
+    <button class="ibtn" data-i18n-title="nav.checkNow" onclick="checkNow()">
+      <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- bottom nav -->
+<nav class="bnav">
+  <button class="btab" id="bn-browse" onclick="go('browse')">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span data-i18n="nav.browse">Discover</span>
+  </button>
+  <button class="btab" id="bn-library" onclick="go('library')">
+    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="4" height="17"/><rect x="9" y="4" width="4" height="20"/><rect x="16" y="2" width="4" height="22"/></svg><span data-i18n="nav.library">Library</span>
+  </button>
+  <button class="btab" id="bn-activity" onclick="go('activity')">
+    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="nav.downloads">Downloads</span>
+    <span class="dot" id="db2" style="display:none">0</span>
+  </button>
+  <button class="btab" id="bn-settings" onclick="go('settings')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span data-i18n="nav.settings">Settings</span>
+  </button>
+</nav>
+
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════════════════ */
+const $app = document.getElementById('app');
+let PAGE = '';
+/* ══════════════════════════════════════════════════════════════
+   I18N  (en / th / nl)
+══════════════════════════════════════════════════════════════ */
+const I18N={
+en:{
+  'nav.browse':'Discover','nav.library':'Library','nav.downloads':'Downloads','nav.settings':'Settings',
+  'nav.checkNow':'Search all followed series for new episodes',
+  'browse.sub':'Recent series · search for more','browse.ph':'Search all series…',
+  'c.search':'Search','c.loading':'Loading…','c.searching':'Searching…','c.noResults':'No results',
+  'c.noResultsFor':'No results for "{q}"','c.error':'Error: ','c.inLib':'In library','c.add':'+ Add',
+  'c.added':'✓ {t} added','c.already':'Already in library','c.view':'📺 View','c.min':'min',
+  'lib.count':'{n} series','lib.empty':'No series yet','lib.goBrowse':'Go to Discover →',
+  'lib.checkAll':'🔍 Search for new episodes',
+  'st.eps':'Episodes','st.done':'Done','st.active':'Active','st.missing':'Missing',
+  's.following':'● Following','s.follow':'○ Follow','s.dlAll':'⬇ All ({n})',
+  's.searchHint':'Fetches the episode list from the site now, without cache','s.episodes':'Episodes',
+  's.delete':'Remove from library','s.confirmDelete':'Remove this series from the library? Downloaded files are kept.',
+  's.deleted':'Removed',
+  'p.notInLib':'Not in your library yet','p.addFollow':'＋ Add & follow','p.addOnly':'＋ Add only',
+  'p.addFollowHint':'Adds the series and downloads all episodes, plus new ones as they appear',
+  'p.addOnlyHint':'Adds the series without downloading; you choose episodes yourself',
+  'p.onSite':'{n} episodes on the site','p.back':'Back',
+  'ep.n':'Episode {n}',
+  'es.done':'✓ Downloaded','es.downloading':'⬇ Downloading','es.queued':'⏳ Queued','es.failed':'✗ Failed','es.missing':'Missing',
+  'ep.noSubs':'No subtitles','ep.fileGone':'File missing','ep.loading':'Loading details…',
+  'ep.qDl':'(downloaded)','ep.qAvail':'(available, best is used)','ep.onDisk':'(on disk)','ep.onSite':'(on the site)',
+  'ep.noSubsFound':'No subtitles found','ep.on':' on {d}','ep.busy':'In progress ({p}%)','ep.notYet':'Not downloaded yet',
+  'ep.download':'⬇ Download','ep.retry':'↻ Retry','ep.redownload':'↻ Download again','ep.viewSite':'View on site ↗',
+  'ep.notOnDisk':' · no longer found on disk','ep.offline':'Stream no longer available on the site',
+  'f.status':'Status','f.duration':'Duration','f.published':'Online since','f.views':'Views','f.quality':'Quality',
+  'f.subs':'Subtitles','f.file':'File','f.source':'Source',
+  't.monOn':'● Following: missing episodes will be downloaded','t.monOff':'○ No longer following',
+  't.searchFailed':'Search failed: ','t.newFound':'{n} new episode(s) found','t.queuedSfx':' · {n} queued',
+  't.noNew':'No new episodes','t.noNewQueued':'No new episodes · {n} missing queued',
+  't.confirmRedl':'Download this episode again? The current file and subtitles will be deleted first.',
+  't.redlStarted':'Re-download started','t.dlStarted':'Download started','t.nQueued':'{n} episodes queued',
+  't.checkAll':'Searching all followed series for new episodes…',
+  'sr.title':'Add series','sr.ph':'Search Thai or English title…','sr.added':'✓ Added','sr.already':'✓ Already added',
+  'a.empty':'No downloads','a.emptyHint':'Add a series and follow it',
+  'a.completed':'✓ Done','a.downloading':'⬇ Downloading','a.failed':'✗ Failed','a.queued':'⏳ Queued','a.replaced':'Replaced',
+  'set.lang':'Language','set.storage':'Storage',
+  'set.storageHint':'Episodes are downloaded to the temp folder first and moved to the TV shows folder when complete, in Plex layout: <code>Series/Season 01/Series - S01E01.mp4</code>',
+  'set.lib':'TV shows folder (Plex library)','set.libHint':'In Docker: the path inside the container, e.g. <code>/tv</code>.',
+  'set.temp':'Temp folder (incomplete downloads)','set.tempHint':'e.g. <code>/downloads</code>. Plex never sees half-finished files this way.',
+  'set.max':'Simultaneous downloads','set.subs':'Subtitles',
+  'set.subsHint':'watchlakorn.org does not provide subtitles itself. If a stream has them, they are included automatically. For other languages OpenSubtitles.com can be used (free account, limited downloads per day).',
+  'set.subsAuto':'Download subtitles automatically','set.langs':'Languages','set.langsHint':'Language codes, separated by commas.',
+  'set.osKey':'OpenSubtitles API key','set.osKeyHint':'Create one at opensubtitles.com → Profile → API consumers.',
+  'set.osUser':'OpenSubtitles username','set.osPw':'OpenSubtitles password','set.pwSaved':'•••••••• (saved, leave empty to keep)',
+  'set.save':'Save','set.saved':'✓ Settings saved',
+},
+th:{
+  'nav.browse':'ค้นพบ','nav.library':'คลังซีรีส์','nav.downloads':'ดาวน์โหลด','nav.settings':'ตั้งค่า',
+  'nav.checkNow':'ค้นหาตอนใหม่ของทุกซีรีส์ที่ติดตาม',
+  'browse.sub':'ซีรีส์ล่าสุด · ค้นหาเพิ่มเติม','browse.ph':'ค้นหาซีรีส์ทั้งหมด…',
+  'c.search':'ค้นหา','c.loading':'กำลังโหลด…','c.searching':'กำลังค้นหา…','c.noResults':'ไม่พบผลลัพธ์',
+  'c.noResultsFor':'ไม่พบผลลัพธ์สำหรับ "{q}"','c.error':'ข้อผิดพลาด: ','c.inLib':'อยู่ในคลัง','c.add':'+ เพิ่ม',
+  'c.added':'✓ เพิ่ม {t} แล้ว','c.already':'มีอยู่ในคลังแล้ว','c.view':'📺 ดู','c.min':'นาที',
+  'lib.count':'{n} ซีรีส์','lib.empty':'ยังไม่มีซีรีส์','lib.goBrowse':'ไปที่หน้าค้นพบ →',
+  'lib.checkAll':'🔍 ค้นหาตอนใหม่',
+  'st.eps':'ตอน','st.done':'เสร็จแล้ว','st.active':'กำลังโหลด','st.missing':'ยังขาด',
+  's.following':'● กำลังติดตาม','s.follow':'○ ติดตาม','s.dlAll':'⬇ ทั้งหมด ({n})',
+  's.searchHint':'ดึงรายการตอนจากเว็บไซต์ทันที โดยไม่ใช้แคช','s.episodes':'ตอนทั้งหมด',
+  's.delete':'ลบออกจากคลัง','s.confirmDelete':'ลบซีรีส์นี้ออกจากคลังหรือไม่? ไฟล์ที่ดาวน์โหลดแล้วจะยังคงอยู่',
+  's.deleted':'ลบแล้ว',
+  'p.notInLib':'ยังไม่อยู่ในคลังของคุณ','p.addFollow':'＋ เพิ่มและติดตาม','p.addOnly':'＋ เพิ่มอย่างเดียว',
+  'p.addFollowHint':'เพิ่มซีรีส์และดาวน์โหลดทุกตอน รวมถึงตอนใหม่ที่จะออกมา',
+  'p.addOnlyHint':'เพิ่มซีรีส์โดยไม่ดาวน์โหลด คุณเลือกตอนเองได้',
+  'p.onSite':'มี {n} ตอนบนเว็บไซต์','p.back':'กลับ',
+  'ep.n':'ตอนที่ {n}',
+  'es.done':'✓ ดาวน์โหลดแล้ว','es.downloading':'⬇ กำลังดาวน์โหลด','es.queued':'⏳ อยู่ในคิว','es.failed':'✗ ล้มเหลว','es.missing':'ยังไม่ดาวน์โหลด',
+  'ep.noSubs':'ไม่มีคำบรรยาย','ep.fileGone':'ไม่พบไฟล์','ep.loading':'กำลังโหลดรายละเอียด…',
+  'ep.qDl':'(ดาวน์โหลดแล้ว)','ep.qAvail':'(ที่มีให้ ใช้คุณภาพสูงสุด)','ep.onDisk':'(ในเครื่อง)','ep.onSite':'(บนเว็บไซต์)',
+  'ep.noSubsFound':'ไม่พบคำบรรยาย','ep.on':' เมื่อ {d}','ep.busy':'กำลังดำเนินการ ({p}%)','ep.notYet':'ยังไม่ได้ดาวน์โหลด',
+  'ep.download':'⬇ ดาวน์โหลด','ep.retry':'↻ ลองใหม่','ep.redownload':'↻ ดาวน์โหลดใหม่','ep.viewSite':'ดูบนเว็บไซต์ ↗',
+  'ep.notOnDisk':' · ไม่พบไฟล์ในดิสก์แล้ว','ep.offline':'สตรีมนี้ไม่มีบนเว็บไซต์แล้ว',
+  'f.status':'สถานะ','f.duration':'ความยาว','f.published':'ออนไลน์ตั้งแต่','f.views':'ยอดชม','f.quality':'คุณภาพ',
+  'f.subs':'คำบรรยาย','f.file':'ไฟล์','f.source':'แหล่งที่มา',
+  't.monOn':'● ติดตามแล้ว: จะดาวน์โหลดตอนที่ยังขาดให้อัตโนมัติ','t.monOff':'○ เลิกติดตามแล้ว',
+  't.searchFailed':'ค้นหาไม่สำเร็จ: ','t.newFound':'พบตอนใหม่ {n} ตอน','t.queuedSfx':' · เข้าคิว {n} ตอน',
+  't.noNew':'ไม่มีตอนใหม่','t.noNewQueued':'ไม่มีตอนใหม่ · เพิ่มตอนที่ขาด {n} ตอนเข้าคิว',
+  't.confirmRedl':'ดาวน์โหลดตอนนี้ใหม่หรือไม่? ไฟล์และคำบรรยายปัจจุบันจะถูกลบก่อน',
+  't.redlStarted':'เริ่มดาวน์โหลดใหม่แล้ว','t.dlStarted':'เริ่มดาวน์โหลดแล้ว','t.nQueued':'เพิ่ม {n} ตอนเข้าคิวแล้ว',
+  't.checkAll':'กำลังค้นหาตอนใหม่ของทุกซีรีส์ที่ติดตาม…',
+  'sr.title':'เพิ่มซีรีส์','sr.ph':'ค้นหาชื่อภาษาไทยหรือภาษาอังกฤษ…','sr.added':'✓ เพิ่มแล้ว','sr.already':'✓ มีอยู่แล้ว',
+  'a.empty':'ไม่มีรายการดาวน์โหลด','a.emptyHint':'เพิ่มซีรีส์แล้วกดติดตาม',
+  'a.completed':'✓ เสร็จแล้ว','a.downloading':'⬇ กำลังดาวน์โหลด','a.failed':'✗ ล้มเหลว','a.queued':'⏳ อยู่ในคิว','a.replaced':'ถูกแทนที่',
+  'set.lang':'ภาษา','set.storage':'ที่จัดเก็บ',
+  'set.storageHint':'ตอนต่าง ๆ จะถูกดาวน์โหลดลงโฟลเดอร์ชั่วคราวก่อน แล้วย้ายไปยังโฟลเดอร์ซีรีส์เมื่อเสร็จ ตามโครงสร้างของ Plex: <code>Series/Season 01/Series - S01E01.mp4</code>',
+  'set.lib':'โฟลเดอร์ซีรีส์ (คลัง Plex)','set.libHint':'ใน Docker: พาธภายในคอนเทนเนอร์ เช่น <code>/tv</code>',
+  'set.temp':'โฟลเดอร์ชั่วคราว (ดาวน์โหลดที่ยังไม่เสร็จ)','set.tempHint':'เช่น <code>/downloads</code> เพื่อไม่ให้ Plex เห็นไฟล์ที่ยังโหลดไม่เสร็จ',
+  'set.max':'จำนวนดาวน์โหลดพร้อมกัน','set.subs':'คำบรรยาย',
+  'set.subsHint':'watchlakorn.org ไม่มีคำบรรยายให้ หากสตรีมมีคำบรรยาย ระบบจะดาวน์โหลดให้อัตโนมัติ สำหรับภาษาอื่นสามารถใช้ OpenSubtitles.com ได้ (บัญชีฟรี จำกัดจำนวนดาวน์โหลดต่อวัน)',
+  'set.subsAuto':'ดาวน์โหลดคำบรรยายอัตโนมัติ','set.langs':'ภาษา','set.langsHint':'รหัสภาษา คั่นด้วยเครื่องหมายจุลภาค',
+  'set.osKey':'API key ของ OpenSubtitles','set.osKeyHint':'สร้างได้ที่ opensubtitles.com → Profile → API consumers',
+  'set.osUser':'ชื่อผู้ใช้ OpenSubtitles','set.osPw':'รหัสผ่าน OpenSubtitles','set.pwSaved':'•••••••• (บันทึกแล้ว เว้นว่างไว้เพื่อใช้ค่าเดิม)',
+  'set.save':'บันทึก','set.saved':'✓ บันทึกการตั้งค่าแล้ว',
+},
+nl:{
+  'nav.browse':'Ontdekken','nav.library':'Bibliotheek','nav.downloads':'Downloads','nav.settings':'Instellingen',
+  'nav.checkNow':'Zoek nieuwe afleveringen bij alle gevolgde series',
+  'browse.sub':'Recente series · zoek voor meer','browse.ph':'Zoek in alle series…',
+  'c.search':'Zoeken','c.loading':'Laden…','c.searching':'Zoeken…','c.noResults':'Geen resultaten',
+  'c.noResultsFor':'Geen resultaten voor "{q}"','c.error':'Fout: ','c.inLib':'In bibliotheek','c.add':'+ Toevoegen',
+  'c.added':'✓ {t} toegevoegd','c.already':'Al in bibliotheek','c.view':'📺 Bekijk','c.min':'min',
+  'lib.count':'{n} series','lib.empty':'Nog geen series','lib.goBrowse':'Ga naar Ontdekken →',
+  'lib.checkAll':'🔍 Zoek nieuwe afleveringen',
+  'st.eps':'Aflev.','st.done':'Klaar','st.active':'Actief','st.missing':'Ontbreekt',
+  's.following':'● Volgend','s.follow':'○ Volgen','s.dlAll':'⬇ Alles ({n})',
+  's.searchHint':'Haalt nu de afleveringenlijst van de site op, zonder cache','s.episodes':'Afleveringen',
+  's.delete':'Uit bibliotheek verwijderen','s.confirmDelete':'Serie uit de bibliotheek verwijderen? Gedownloade bestanden blijven staan.',
+  's.deleted':'Verwijderd',
+  'p.notInLib':'Nog niet in je bibliotheek','p.addFollow':'＋ Toevoegen & volgen','p.addOnly':'＋ Alleen toevoegen',
+  'p.addFollowHint':'Voegt de serie toe en downloadt alle afleveringen, ook nieuwe zodra ze verschijnen',
+  'p.addOnlyHint':'Voegt de serie toe zonder te downloaden; je kiest zelf afleveringen',
+  'p.onSite':'{n} afleveringen op de site','p.back':'Terug',
+  'ep.n':'Aflevering {n}',
+  'es.done':'✓ Gedownload','es.downloading':'⬇ Downloadt','es.queued':'⏳ In wachtrij','es.failed':'✗ Mislukt','es.missing':'Ontbreekt',
+  'ep.noSubs':'Geen ondertitels','ep.fileGone':'Bestand weg','ep.loading':'Details ophalen…',
+  'ep.qDl':'(gedownload)','ep.qAvail':'(beschikbaar, beste wordt genomen)','ep.onDisk':'(op schijf)','ep.onSite':'(op de site)',
+  'ep.noSubsFound':'Geen ondertitels gevonden','ep.on':' op {d}','ep.busy':'Bezig ({p}%)','ep.notYet':'Nog niet gedownload',
+  'ep.download':'⬇ Downloaden','ep.retry':'↻ Opnieuw proberen','ep.redownload':'↻ Opnieuw downloaden','ep.viewSite':'Bekijk op site ↗',
+  'ep.notOnDisk':' · niet meer gevonden op schijf','ep.offline':'Stream niet (meer) beschikbaar op de site',
+  'f.status':'Status','f.duration':'Duur','f.published':'Online sinds','f.views':'Weergaven','f.quality':'Kwaliteit',
+  'f.subs':'Ondertitels','f.file':'Bestand','f.source':'Bron',
+  't.monOn':'● Gevolgd: ontbrekende afleveringen worden gedownload','t.monOff':'○ Niet meer gevolgd',
+  't.searchFailed':'Zoeken mislukt: ','t.newFound':'{n} nieuwe aflevering(en) gevonden','t.queuedSfx':' · {n} in wachtrij',
+  't.noNew':'Geen nieuwe afleveringen','t.noNewQueued':'Geen nieuwe afleveringen · {n} ontbrekende in wachtrij',
+  't.confirmRedl':'Deze aflevering opnieuw downloaden? Het huidige bestand en de ondertitels worden eerst verwijderd.',
+  't.redlStarted':'Opnieuw downloaden gestart','t.dlStarted':'Download gestart','t.nQueued':'{n} afleveringen in wachtrij',
+  't.checkAll':'Zoeken naar nieuwe afleveringen bij alle gevolgde series…',
+  'sr.title':'Serie toevoegen','sr.ph':'Zoek Thaise of Engelse titel…','sr.added':'✓ Toegevoegd','sr.already':'✓ Al aanwezig',
+  'a.empty':'Geen downloads','a.emptyHint':'Voeg een serie toe en volg ze',
+  'a.completed':'✓ Klaar','a.downloading':'⬇ Downloadt','a.failed':'✗ Mislukt','a.queued':'⏳ Wacht','a.replaced':'Vervangen',
+  'set.lang':'Taal','set.storage':'Opslag',
+  'set.storageHint':'Afleveringen worden eerst in de tijdelijke map gedownload en pas als ze klaar zijn naar de TV-series-map verplaatst, in Plex-structuur: <code>Serie/Season 01/Serie - S01E01.mp4</code>',
+  'set.lib':'TV-series-map (Plex-bibliotheek)','set.libHint':'In Docker: het pad in de container, bijv. <code>/tv</code>.',
+  'set.temp':'Tijdelijke map (onvolledige downloads)','set.tempHint':'Bijv. <code>/downloads</code>. Zo ziet Plex nooit halve bestanden.',
+  'set.max':'Gelijktijdige downloads','set.subs':'Ondertitels',
+  'set.subsHint':'watchlakorn.org levert zelf geen ondertitels. Als een stream ze toch heeft, worden ze automatisch meegenomen. Voor andere talen kan OpenSubtitles.com gebruikt worden (gratis account, beperkt aantal downloads per dag).',
+  'set.subsAuto':'Ondertitels automatisch downloaden','set.langs':'Talen','set.langsHint':"Taalcodes, gescheiden door komma's.",
+  'set.osKey':'OpenSubtitles API-key','set.osKeyHint':'Aan te maken op opensubtitles.com → Profiel → API consumers.',
+  'set.osUser':'OpenSubtitles gebruikersnaam','set.osPw':'OpenSubtitles wachtwoord','set.pwSaved':'•••••••• (opgeslagen, leeg laten om te behouden)',
+  'set.save':'Opslaan','set.saved':'✓ Instellingen opgeslagen',
+},
+};
+const LANGS=[['en','EN'],['th','ไทย'],['nl','NL']];
+const LOCALE={en:'en-GB',th:'th-TH',nl:'nl-BE'};
+let LANG=localStorage.getItem('lang')
+  || (navigator.language||'en').slice(0,2).replace(/^(?!th|nl).*/,'en');
+function t(key, vars){
+  let s=(I18N[LANG]&&I18N[LANG][key])??I18N.en[key]??key;
+  if(vars) for(const k in vars) s=s.split('{'+k+'}').join(vars[k]);
+  return s;
+}
+function applyStaticI18n(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>el.title=t(el.dataset.i18nTitle));
+  document.querySelectorAll('.lang-sw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+}
+function setLang(l){
+  LANG=l; localStorage.setItem('lang',l); applyStaticI18n();
+  go(PAGE||'browse', window._pageParam);
+}
+function langSwitch(){
+  return `<div class="lang-sw">${LANGS.map(([c,l])=>`<button data-lang="${c}" class="${c===LANG?'on':''}" onclick="setLang('${c}')">${l}</button>`).join('')}</div>`;
+}
+
+
+// Deterministic pastel colour from string
+function hue(s){ let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%360;return h }
+function placeholderStyle(title){
+  const h=hue(title);
+  return `background:hsl(${h},30%,20%);color:hsl(${h},60%,72%)`;
+}
+function initials(title){
+  return title.replace(/[^a-zA-Z฀-๿ ]/g,'')
+    .split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+}
+
+function proxyImg(url){ return url ? '/api/proxy/image?url='+encodeURIComponent(url) : null }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+
+async function api(method, path, body){
+  const opts={method,headers:{'Content-Type':'application/json'}};
+  if(body) opts.body=JSON.stringify(body);
+  const r=await fetch('/api'+path, opts);
+  if(!r.ok){ let m=r.statusText; try{const j=await r.json();m=j.detail||JSON.stringify(j)}catch{} throw new Error(m) }
+  if(r.status===204) return null;
+  return r.json();
+}
+function toast(msg, type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+type;
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',3200);
+}
+function setActive(key){
+  document.querySelectorAll('.ttab,.btab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tn-'+key)?.classList.add('active');
+  document.getElementById('bn-'+key)?.classList.add('active');
+  if(key==='search') document.getElementById('bn-search')?.classList.add('active');
+}
+function go(page, param){
+  PAGE=page; window._pageParam=param;
+  setActive(page==='series'||page==='preview'?'library':page);
+  window.scrollTo(0,0);
+  if(page==='browse')   pageBrowse();
+  else if(page==='library')  pageLibrary();
+  else if(page==='search')   pageSearch();
+  else if(page==='activity') pageActivity();
+  else if(page==='series')   pageSeries(param);
+  else if(page==='settings') pageSettings();
+  else if(page==='preview')  pagePreview(param);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SSE – real-time progress
+══════════════════════════════════════════════════════════════ */
+function startSSE(){
+  const es=new EventSource('/api/events');
+  es.onmessage=e=>{
+    const dls=JSON.parse(e.data);
+    updateBadge(dls.length);
+    const ids=dls.map(d=>d.id+':'+d.status).sort().join(',');
+    if(window._sseIds!==undefined && ids!==window._sseIds) reloadEpisodes();
+    window._sseIds=ids;
+    dls.forEach(dl=>{
+      document.querySelectorAll(`[data-dlid="${dl.id}"] .pbar-f`)
+        .forEach(el=>el.style.width=dl.progress+'%');
+      document.querySelectorAll(`[data-dlid="${dl.id}"] .pbar-pct`)
+        .forEach(el=>el.textContent=Math.round(dl.progress)+'%');
+    });
+  };
+  es.onerror=()=>setTimeout(startSSE,5000);
+}
+function updateBadge(n){
+  ['db1','db2'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.style.display=n?'flex':'none';
+    el.textContent=n;
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   POSTER CARD
+══════════════════════════════════════════════════════════════ */
+function posterCard(s, ctx, i){
+  const url   = proxyImg(s.cover_url);
+  const isLib = ctx==='library';
+  const isMon = isLib && s.monitored;
+  const style = placeholderStyle(s.title);
+  const ini   = initials(s.title);
+
+  // image or coloured placeholder
+  const imgHtml = url
+    ? `<img class="pc-img" src="${url}" alt="" loading="lazy"
+         onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+       <div class="pc-ph" style="${style};display:none"><span style="font-size:1.6rem">${esc(ini)}</span><span style="font-size:.62rem;opacity:.6">${esc(s.title.slice(0,20))}</span></div>`
+    : `<div class="pc-ph" style="${style}"><span style="font-size:1.6rem">${esc(ini)}</span><span style="font-size:.62rem;opacity:.6">${esc(s.title.slice(0,20))}</span></div>`;
+
+  let badge='', chip='';
+  if(isLib){
+    badge=`<div class="pc-badge">${s.downloaded_count}/${s.episode_count}</div>`;
+    if(s.active_downloads>0) chip=`<span class="chip cb">⬇ ${s.active_downloads}</span>`;
+    else if(s.downloaded_count===s.episode_count&&s.episode_count>0) chip=`<span class="chip cg">✓</span>`;
+    else if(isMon) chip=`<span class="chip cr">●</span>`;
+  } else {
+    if(s.in_library) chip=`<span class="chip cm">${t('c.inLib')}</span>`;
+  }
+
+  const mon = isMon ? '<div class="pc-mon-dot"></div>' : '';
+
+  const click = isLib
+    ? `go('series',${s.id})`
+    : (s.in_library
+        ? `go('series',${s.db_id})`
+        : `go('preview',${i})`);
+
+  return `<div class="pc${isMon?' mon':''}" onclick="${click}">
+    ${badge}${mon}${imgHtml}
+    <div class="pc-ov">
+      <div class="pc-name">${esc(s.title)}</div>
+      ${chip?`<div class="pc-meta">${chip}</div>`:''}
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BROWSE
+══════════════════════════════════════════════════════════════ */
+async function pageBrowse(){
+  $app.innerHTML=`
+    <div class="ph">
+      <div><div class="ph-title">${t('nav.browse')}</div><div class="ph-sub">${t('browse.sub')}</div></div>
+    </div>
+    <div class="sbox">
+      <input class="sinput" id="bq" placeholder="${t('browse.ph')}" oninput="browseFilter()" onkeydown="if(event.key==='Enter')doFullSearch()">
+      <button class="btn btn-p btn-sm" onclick="doFullSearch()">${t('c.search')}</button>
+    </div>
+    <div id="bgrid" class="loading"><div class="spin"></div> ${t('c.loading')}</div>`;
+
+  let items;
+  try{ items=await api('GET','/browse'); }
+  catch(e){ document.getElementById('bgrid').innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
+
+  window._browseItems=items;
+  renderBrowseGrid(items);
+}
+
+function browseFilter(){
+  const q=(document.getElementById('bq')?.value||'').toLowerCase().trim();
+  if(!q){ renderBrowseGrid(window._browseItems||[]); return; }
+  renderBrowseGrid((window._browseItems||[]).filter(s=>
+    s.title.toLowerCase().includes(q)||s.slug.toLowerCase().includes(q)
+  ));
+}
+
+function renderBrowseGrid(items){
+  const g=document.getElementById('bgrid');
+  if(!g) return;
+  if(!items.length){ g.className=''; g.innerHTML=`<div class="empty"><div class="empty-ico">🔍</div><h3>${t('c.noResults')}</h3></div>`; return; }
+  g.className='pgrid';
+  window._cardItems=items;
+  g.innerHTML=items.map((s,i)=>posterCard(s,'browse',i)).join('');
+}
+
+async function doFullSearch(){
+  const q=document.getElementById('bq')?.value?.trim();
+  if(!q) return;
+  const g=document.getElementById('bgrid');
+  g.className='loading'; g.innerHTML=`<div class="spin"></div> ${t('c.searching')}`;
+  let res;
+  try{ res=await api('GET',`/search?q=${encodeURIComponent(q)}`); }
+  catch(e){ g.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
+  window._browseItems=res;
+  renderBrowseGrid(res);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PREVIEW (series not yet in the library)
+══════════════════════════════════════════════════════════════ */
+async function pagePreview(i){
+  const card=(window._cardItems||[])[i];
+  if(!card){ go('browse'); return; }
+  setActive('browse');
+  $app.innerHTML=`<div class="loading"><div class="spin"></div></div>`;
+  let info;
+  try{ info=await api('GET',`/preview?slug=${encodeURIComponent(card.slug)}${card.show_id?`&show_id=${encodeURIComponent(card.show_id)}`:''}`); }
+  catch(e){ $app.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
+  if(info.db_id){ go('series',info.db_id); return; }
+  const title=info.title||card.title;
+  const url=proxyImg(info.cover_url||card.cover_url);
+  const style=placeholderStyle(title), ini=initials(title);
+  const posterEl=url
+    ?`<img class="d-poster" src="${url}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="d-poster-ph" style="${style};display:none"><span style="font-size:2rem">${esc(ini)}</span></div>`
+    :`<div class="d-poster-ph" style="${style}"><span style="font-size:2rem">${esc(ini)}</span></div>`;
+  const eps=info.episodes||[];
+  $app.innerHTML=`
+    ${url?`<div class="d-bg"><img src="${url}" alt=""><div class="d-bg-g"></div></div>`:''}
+    <div style="position:relative;z-index:1">
+      <div class="back" onclick="go('browse')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>${t('p.back')}</div>
+      <div class="d-hero">
+        ${posterEl}
+        <div class="d-info">
+          <div class="d-title">${esc(title)}</div>
+          <div class="d-slug">${t('p.notInLib')} · ${t('p.onSite',{n:eps.length})}</div>
+          <div class="pv-acts">
+            <button class="btn btn-p" id="pv-follow" onclick="addFromPreview(${i},true)">${t('p.addFollow')}</button>
+            <small>${t('p.addFollowHint')}</small>
+            <button class="btn btn-g" id="pv-only" onclick="addFromPreview(${i},false)">${t('p.addOnly')}</button>
+            <small>${t('p.addOnlyHint')}</small>
+          </div>
+        </div>
+      </div>
+      <div class="sec-lbl">${t('s.episodes')}</div>
+      <div class="pv-eps">${eps.map(e=>`<span class="pv-ep">${t('ep.n',{n:e.episode_number})}</span>`).join('')}</div>
+    </div>`;
+}
+
+async function addFromPreview(i, monitored){
+  const card=(window._cardItems||[])[i];
+  if(!card) return;
+  ['pv-follow','pv-only'].forEach(id=>{ const b=document.getElementById(id); if(b) b.disabled=true; });
+  try{
+    const s=await api('POST','/series',{slug:card.slug,show_id:card.show_id||null,monitored});
+    card.in_library=true; card.db_id=s.id;
+    toast(t('c.added',{t:s.title||card.title}));
+    go('series',s.id);
+  }catch(e){
+    ['pv-follow','pv-only'].forEach(id=>{ const b=document.getElementById(id); if(b) b.disabled=false; });
+    toast(e.message.includes('already')?t('c.already'):t('c.error')+e.message, e.message.includes('already')?'ok':'err');
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LIBRARY
+══════════════════════════════════════════════════════════════ */
+async function pageLibrary(){
+  $app.innerHTML=`<div class="ph"><div><div class="ph-title">${t('nav.library')}</div></div></div><div class="loading"><div class="spin"></div></div>`;
+  let series;
+  try{ series=await api('GET','/series'); }
+  catch(e){ $app.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
+
+  if(!series.length){
+    $app.innerHTML=`
+      <div class="ph"><div class="ph-title">${t('nav.library')}</div><button class="btn btn-g btn-sm" onclick="go('browse')">${t('c.add')}</button></div>
+      <div class="empty"><div class="empty-ico">🎬</div><h3>${t('lib.empty')}</h3><p><a href="#" onclick="go('browse')" style="color:var(--accent)">${t('lib.goBrowse')}</a></p></div>`;
+    return;
+  }
+
+  $app.innerHTML=`
+    <div class="ph">
+      <div><div class="ph-title">${t('nav.library')}</div><div class="ph-sub">${t('lib.count',{n:series.length})}</div></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn btn-g btn-sm" onclick="checkNow()" title="${t('nav.checkNow')}">${t('lib.checkAll')}</button>
+        <button class="btn btn-g btn-sm" onclick="go('browse')">${t('c.add')}</button>
+      </div>
+    </div>
+    <div class="pgrid">${series.map(s=>posterCard(s,'library')).join('')}</div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SERIES DETAIL
+══════════════════════════════════════════════════════════════ */
+async function pageSeries(id){
+  $app.innerHTML=`<div class="loading"><div class="spin"></div></div>`;
+  let series, episodes;
+  try{
+    [series,episodes]=await Promise.all([
+      api('GET','/series').then(l=>l.find(s=>s.id==id)),
+      api('GET',`/series/${id}/episodes`),
+    ]);
+  }catch(e){ $app.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
+  if(!series){ go('library'); return; }
+  if(window._series?.id!=id) window._openEps=new Set();
+  window._series={id, episodes};
+
+  const url=proxyImg(series.cover_url);
+  const done=episodes.filter(e=>e.downloaded).length;
+  const total=episodes.length;
+  const active=episodes.filter(e=>['downloading','queued'].includes(e.download?.status)).length;
+  const missing=episodes.filter(e=>!e.downloaded&&!['downloading','queued','completed'].includes(e.download?.status)).length;
+  const style=placeholderStyle(series.title);
+  const ini=initials(series.title);
+
+  const bgEl=url?`<div class="d-bg"><img src="${url}" alt=""><div class="d-bg-g"></div></div>`:'';
+  const posterEl=url
+    ?`<img class="d-poster" src="${url}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="d-poster-ph" style="${style};display:none"><span style="font-size:2rem">${esc(ini)}</span></div>`
+    :`<div class="d-poster-ph" style="${style}"><span style="font-size:2rem">${esc(ini)}</span></div>`;
+
+  $app.innerHTML=`
+    ${bgEl}
+    <div style="position:relative;z-index:1">
+      <div class="back" onclick="go('library')">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        ${t('nav.library')}
+      </div>
+      <div class="d-hero">
+        ${posterEl}
+        <div class="d-info">
+          <div class="d-title">${esc(series.title)}</div>
+          <div class="d-slug">${esc(series.slug)}</div>
+          <div class="d-stats">
+            <div class="dstat"><div class="v">${total}</div><div class="l">${t('st.eps')}</div></div>
+            <div class="dstat"><div class="v" style="color:var(--ok)">${done}</div><div class="l">${t('st.done')}</div></div>
+            ${active?`<div class="dstat"><div class="v" style="color:var(--accent)">${active}</div><div class="l">${t('st.active')}</div></div>`:''}
+            ${missing?`<div class="dstat"><div class="v" style="color:var(--muted)">${missing}</div><div class="l">${t('st.missing')}</div></div>`:''}
+          </div>
+          <div class="d-acts">
+            <button class="mon-btn ${series.monitored?'mon-on':'mon-off'}" onclick="toggleMon(${id},${!series.monitored})">
+              ${series.monitored?t('s.following'):t('s.follow')}
+            </button>
+            ${missing?`<button class="btn btn-g btn-sm" onclick="dlAll(${id})">${t('s.dlAll',{n:missing})}</button>`:''}
+            <button class="btn btn-g btn-sm" id="srch-btn" onclick="refreshS(${id})" title="${t('s.searchHint')}">${t('lib.checkAll')}</button>
+            <button class="btn btn-d btn-sm" onclick="deleteS(${id})" title="${t('s.delete')}">🗑</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-lbl">${t('s.episodes')}</div>
+      <div class="elist" id="elist">${episodes.map(epRow).join('')}</div>
+    </div>`;
+}
+
+function fmtSize(b){ if(!b) return ''; const g=b/1073741824; return g>=1?g.toFixed(2)+' GB':Math.round(b/1048576)+' MB'; }
+function fmtDate(d){ if(!d) return '–'; const x=new Date(d.endsWith?.('Z')||d.includes('+')?d:d+'Z'); return isNaN(x)?d:x.toLocaleString(LOCALE[LANG],{dateStyle:'medium',timeStyle:'short'}); }
+function langName(c){ try{ return new Intl.DisplayNames([LOCALE[LANG]],{type:'language'}).of(c)||c; }catch{ return c.toUpperCase(); } }
+
+function epState(ep){
+  const dl=ep.download;
+  if(ep.downloaded) return 'done';
+  if(dl?.status==='downloading') return 'downloading';
+  if(dl?.status==='queued') return 'queued';
+  if(dl?.status==='failed') return 'failed';
+  return 'missing';
+}
+
+function epRow(ep){
+  const st=epState(ep), dl=ep.download;
+  const chip={
+    done:`<span class="chip cg">${t('es.done')}</span>`,
+    downloading:`<span class="chip cb">${t('es.downloading')}</span>`,
+    queued:`<span class="chip cw">${t('es.queued')}</span>`,
+    failed:`<span class="chip cr">${t('es.failed')}</span>`,
+    missing:`<span class="chip cm">${t('es.missing')}</span>`,
+  }[st];
+  const tags=[chip];
+  if(ep.quality) tags.push(`<span class="chip cb">${esc(ep.quality)}</span>`);
+  if(st==='done'){
+    tags.push(ep.subtitles?.length
+      ? `<span class="chip cg">CC ${ep.subtitles.map(esc).join(' · ').toUpperCase()}</span>`
+      : `<span class="chip cm">${t('ep.noSubs')}</span>`);
+    if(ep.file_size) tags.push(`<span class="chip cm">${fmtSize(ep.file_size)}</span>`);
+    if(!ep.file_exists) tags.push(`<span class="chip cr">${t('ep.fileGone')}</span>`);
+  }
+  const prog=st==='downloading'
+    ? `<div data-dlid="${dl.id}"><div class="pbar"><div class="pbar-f" style="width:${dl.progress||0}%"></div></div><div class="pbar-pct">${Math.round(dl.progress||0)}%</div></div>`:'';
+  return `<div class="erow" id="ep-${ep.id}">
+    <div class="ehead" onclick="toggleEp(${ep.id})">
+      <div class="enum">${ep.episode_number||'?'}</div>
+      <div class="emain">
+        <div class="etitle">${t('ep.n',{n:ep.episode_number})}${ep.title&&!/^ตอนที่\s*\d+$/.test(ep.title)?` · <span style="color:var(--muted);font-weight:500">${esc(ep.title)}</span>`:''}</div>
+        <div class="etags">${tags.join('')}</div>
+      </div>
+      <div class="eprog">${prog}</div>
+      <svg class="echev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="ebody" id="epb-${ep.id}"></div>
+  </div>`;
+}
+
+async function toggleEp(epId){
+  const row=document.getElementById('ep-'+epId);
+  if(!row) return;
+  const open=!row.classList.contains('open');
+  row.classList.toggle('open',open);
+  window._openEps=window._openEps||new Set();
+  if(!open){ window._openEps.delete(epId); return; }
+  window._openEps.add(epId);
+  await loadEpDetails(epId);
+}
+
+async function loadEpDetails(epId){
+  const body=document.getElementById('epb-'+epId);
+  if(!body) return;
+  if(!body.innerHTML) body.innerHTML=`<div class="loading" style="padding:20px 0;width:100%"><div class="spin"></div> ${t('ep.loading')}</div>`;
+  let d;
+  try{ d=await api('GET',`/episodes/${epId}/details`); }
+  catch(e){ body.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
+  const ep=(window._series?.episodes||[]).find(e=>e.id===epId)||d;
+  const st=epState({...d, download:ep.download});
+  const last=d.downloads?.[0];
+
+  const qual = d.quality
+    ? `${esc(d.quality)} <span style="color:var(--muted)">${t('ep.qDl')}</span>`
+    : (d.qualities?.length ? `${d.qualities.map(esc).join(' · ')} <span style="color:var(--muted)">${t('ep.qAvail')}</span>` : '–');
+  let subs;
+  if(d.subtitles?.length) subs=d.subtitles.map(langName).join(', ')+` <span style="color:var(--muted)">${t('ep.onDisk')}</span>`;
+  else if(d.site_subtitles?.length) subs=d.site_subtitles.map(esc).join(', ')+` <span style="color:var(--muted)">${t('ep.onSite')}</span>`;
+  else subs=`<span style="color:var(--muted)">${t('ep.noSubsFound')}</span>`;
+
+  const status={
+    done:`<span style="color:var(--ok)">${t('es.done')}</span>${last?.completed_at?t('ep.on',{d:fmtDate(last.completed_at)}):''}`,
+    downloading:`<span style="color:var(--accent)">${t('ep.busy',{p:Math.round(ep.download?.progress||0)})}</span>`,
+    queued:`<span style="color:var(--warn)">${t('es.queued')}</span>`,
+    failed:`<span style="color:var(--rose)">${t('es.failed')}</span>${last?.started_at?t('ep.on',{d:fmtDate(last.started_at)}):''}`,
+    missing:`<span style="color:var(--muted)">${t('ep.notYet')}</span>`,
+  }[st];
+
+  const acts=[];
+  if(st==='missing') acts.push(`<button class="btn btn-p btn-sm" onclick="dlEp(${epId})">${t('ep.download')}</button>`);
+  if(st==='failed')  acts.push(`<button class="btn btn-p btn-sm" onclick="dlEp(${epId})">${t('ep.retry')}</button>`);
+  if(st==='done')    acts.push(`<button class="btn btn-g btn-sm" onclick="dlEp(${epId},true)">${t('ep.redownload')}</button>`);
+  acts.push(`<a class="btn btn-g btn-sm" href="${esc(d.page_url)}" target="_blank" rel="noopener">${t('ep.viewSite')}</a>`);
+
+  const thumb=d.thumbnail?`<img class="ethumb" src="${proxyImg(d.thumbnail)}" alt="" loading="lazy" onerror="this.style.display='none'">`:'';
+  body.innerHTML=`${thumb}
+    <div class="einfo">
+      <dl class="egrid">
+        <dt>${t('f.status')}</dt><dd>${status}</dd>
+        <dt>${t('f.duration')}</dt><dd>${d.duration_min?d.duration_min+' '+t('c.min'):'–'}</dd>
+        <dt>${t('f.published')}</dt><dd>${fmtDate(d.published)}</dd>
+        ${d.views!=null?`<dt>${t('f.views')}</dt><dd>${Number(d.views).toLocaleString(LOCALE[LANG])}</dd>`:''}
+        <dt>${t('f.quality')}</dt><dd>${qual}</dd>
+        <dt>${t('f.subs')}</dt><dd>${subs}</dd>
+        ${d.file_path?`<dt>${t('f.file')}</dt><dd><div class="epath">${esc(d.file_path)}</div>${d.file_size?fmtSize(d.file_size):''}${d.file_exists?'':`<span style="color:var(--rose)">${t('ep.notOnDisk')}</span>`}</dd>`:''}
+        ${d.online===false?`<dt>${t('f.source')}</dt><dd style="color:var(--rose)">${t('ep.offline')}</dd>`:''}
+      </dl>
+      ${st==='failed'&&last?.error?`<div class="eerr">${esc(last.error)}</div>`:''}
+      <div class="eacts">${acts.join('')}</div>
+    </div>`;
+}
+
+async function reloadEpisodes(){
+  const s=window._series;
+  if(PAGE!=='series'||!s) return;
+  let eps;
+  try{ eps=await api('GET',`/series/${s.id}/episodes`); }catch{ return; }
+  s.episodes=eps;
+  const list=document.getElementById('elist');
+  if(!list) return;
+  list.innerHTML=eps.map(epRow).join('');
+  for(const id of (window._openEps||[])){
+    const row=document.getElementById('ep-'+id);
+    if(row){ row.classList.add('open'); loadEpDetails(id); }
+  }
+}
+
+async function toggleMon(id,val){
+  await api('PATCH',`/series/${id}`,{monitored:val});
+  toast(val?t('t.monOn'):t('t.monOff'));
+  pageSeries(id);
+}
+async function refreshS(id){
+  const b=document.getElementById('srch-btn');
+  if(b){ b.disabled=true; b.innerHTML=`<span class="spin" style="width:14px;height:14px;border-width:2px"></span> ${t('c.searching')}`; }
+  let r;
+  try{ r=await api('POST',`/series/${id}/refresh`); }
+  catch(e){ toast(t('c.error')+e.message,'err'); if(PAGE==='series') pageSeries(id); return; }
+  if(r.error) toast(t('t.searchFailed')+r.error,'err');
+  else if(r.new) toast(t('t.newFound',{n:r.new})+(r.queued?t('t.queuedSfx',{n:r.queued}):''));
+  else toast(r.queued?t('t.noNewQueued',{n:r.queued}):t('t.noNew'));
+  if(PAGE==='series') pageSeries(id);
+}
+async function deleteS(id){
+  if(!confirm(t('s.confirmDelete'))) return;
+  await api('DELETE',`/series/${id}`);
+  toast(t('s.deleted')); go('library');
+}
+async function dlEp(epId, force=false){
+  if(force && !confirm(t('t.confirmRedl'))) return;
+  await api('POST',`/episodes/${epId}/download${force?'?force=true':''}`);
+  toast(force?t('t.redlStarted'):t('t.dlStarted'));
+  setTimeout(reloadEpisodes,700);
+}
+async function dlAll(seriesId){
+  const eps=await api('GET',`/series/${seriesId}/episodes`);
+  const pend=eps.filter(e=>!e.downloaded&&!['downloading','queued','completed'].includes(e.download?.status));
+  for(const ep of pend) await api('POST',`/episodes/${ep.id}/download`);
+  toast(t('t.nQueued',{n:pend.length}));
+  setTimeout(reloadEpisodes,1000);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SEARCH / ADD (standalone page)
+══════════════════════════════════════════════════════════════ */
+function pageSearch(){
+  $app.innerHTML=`
+    <div class="ph"><div class="ph-title">${t('sr.title')}</div></div>
+    <div class="sbox">
+      <input class="sinput" id="sq" placeholder="${t('sr.ph')}" onkeydown="if(event.key==='Enter')doSearch()">
+      <button class="btn btn-p" onclick="doSearch()">${t('c.search')}</button>
+    </div>
+    <div id="sres"></div>`;
+  setTimeout(()=>document.getElementById('sq')?.focus(),60);
+}
+
+async function doSearch(){
+  const q=document.getElementById('sq')?.value?.trim();
+  if(!q) return;
+  const r=document.getElementById('sres');
+  r.innerHTML=`<div class="loading"><div class="spin"></div> ${t('c.searching')}</div>`;
+  let results;
+  try{ results=await api('GET',`/search?q=${encodeURIComponent(q)}`); }
+  catch(e){ r.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
+
+  if(!results.length){
+    r.innerHTML=`<div class="empty"><div class="empty-ico">🔍</div><h3>${t('c.noResultsFor',{q:esc(q)})}</h3></div>`; return;
+  }
+
+  r.className='slist';
+  r.innerHTML=results.map(s=>{
+    const url=proxyImg(s.cover_url);
+    const style=placeholderStyle(s.title);
+    const ini=initials(s.title);
+    const imgEl=url
+      ?`<img class="srow-img" src="${url}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="srow-ph" style="${style};display:none">${esc(ini)}</div>`
+      :`<div class="srow-ph" style="${style}">${esc(ini)}</div>`;
+    const btn=s.in_library
+      ?`<button class="btn btn-g btn-sm" onclick="go('series',${s.db_id})">${t('c.view')}</button>`
+      :`<button class="btn btn-p btn-sm" onclick="addS('${esc(s.slug)}','${esc(s.show_id||'')}','${esc(s.title)}',this)">${t('c.add')}</button>`;
+    return `<div class="srow">${imgEl}<div class="srow-info"><div class="srow-title">${esc(s.title)}</div><div class="srow-slug">${esc(s.slug)}</div></div>${btn}</div>`;
+  }).join('');
+}
+
+async function addS(slug,showId,title,btn){
+  btn.disabled=true; btn.textContent='…';
+  try{
+    await api('POST','/series',{slug,show_id:showId||null,monitored:true});
+    btn.textContent=t('sr.added'); btn.className='btn btn-g btn-sm';
+    toast(t('c.added',{t:title}));
+  }catch(e){
+    if(e.message.includes('already')){ btn.textContent=t('sr.already'); }
+    else{ btn.disabled=false; btn.textContent=t('c.add'); toast(t('c.error')+e.message,'err'); }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ACTIVITY
+══════════════════════════════════════════════════════════════ */
+async function pageActivity(){
+  $app.innerHTML=`<div class="ph"><div class="ph-title">Downloads</div></div><div class="loading"><div class="spin"></div></div>`;
+  let dls;
+  try{ dls=await api('GET','/downloads'); }
+  catch(e){ $app.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
+
+  if(!dls.length){
+    $app.innerHTML=`<div class="ph"><div class="ph-title">${t('nav.downloads')}</div></div><div class="empty"><div class="empty-ico">⬇️</div><h3>${t('a.empty')}</h3><p>${t('a.emptyHint')}</p></div>`;
+    return;
+  }
+
+  const sc={completed:'cg',downloading:'cb',failed:'cr',queued:'cw'};
+  const sl={completed:t('a.completed'),downloading:t('a.downloading'),failed:t('a.failed'),queued:t('a.queued'),replaced:t('a.replaced')};
+
+  $app.innerHTML=`<div class="ph"><div class="ph-title">Downloads</div></div>
+    <div class="alist">${dls.map(d=>{
+      const url=proxyImg(d.cover_url);
+      const style=placeholderStyle(d.series_title||'');
+      const ini=initials(d.series_title||'?');
+      const imgEl=url
+        ?`<img class="a-img" src="${url}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="a-ph" style="${style};display:none">${esc(ini)}</div>`
+        :`<div class="a-ph" style="${style}">${esc(ini)}</div>`;
+      const prog=['downloading','queued'].includes(d.status)
+        ?`<div class="a-prog" data-dlid="${d.id}">
+            <div class="pbar"><div class="pbar-f" style="width:${d.progress||0}%"></div></div>
+            <div class="pbar-pct" style="margin-top:3px">${Math.round(d.progress||0)}%</div>
+          </div>`
+        :'';
+      const when=d.started_at?new Date(d.started_at+(d.started_at.endsWith('Z')?'':'Z')).toLocaleString(LOCALE[LANG],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+      return `<div class="acard">
+        ${imgEl}
+        <div class="a-info">
+          <div class="a-title" onclick="go('series',${d.series_id})">${esc(d.series_title)} — ${t('ep.n',{n:d.episode_number})}</div>
+          <div class="a-sub">${when}${d.error?' — ⚠ '+esc(d.error.slice(0,60)):''}</div>
+        </div>
+        ${prog}
+        <span class="chip ${sc[d.status]||'cm'}">${sl[d.status]||d.status}</span>
+      </div>`;
+    }).join('')}</div>`;
+
+  if(dls.some(d=>['downloading','queued'].includes(d.status)))
+    setTimeout(()=>{ if(PAGE==='activity') pageActivity(); },4000);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════════════════════════════ */
+async function pageSettings(){
+  $app.innerHTML=`<div class="ph"><div class="ph-title">${t('nav.settings')}</div></div><div class="loading"><div class="spin"></div></div>`;
+  let st;
+  try{ st=await api('GET','/settings'); }
+  catch(e){ $app.innerHTML=`<p style="color:var(--err)">${esc(e.message)}</p>`; return; }
+
+  $app.innerHTML=`
+    <div class="ph"><div><div class="ph-title">${t('nav.settings')}</div></div></div>
+
+    <div class="set-sec">
+      <h3>${t('set.lang')}</h3>
+      <div style="margin-top:8px">${langSwitch()}</div>
+    </div>
+
+    <div class="set-sec">
+      <h3>${t('set.storage')}</h3>
+      <div class="hint">${t('set.storageHint')}</div>
+      <div class="field">
+        <label for="s-lib">${t('set.lib')}</label>
+        <input class="sinput" id="s-lib" value="${esc(st.library_path)}">
+        <small>${t('set.libHint')}</small>
+      </div>
+      <div class="field">
+        <label for="s-temp">${t('set.temp')}</label>
+        <input class="sinput" id="s-temp" value="${esc(st.temp_path)}">
+        <small>${t('set.tempHint')}</small>
+      </div>
+      <div class="field">
+        <label for="s-max">${t('set.max')}</label>
+        <input class="sinput" id="s-max" type="number" min="1" max="10" value="${esc(st.max_downloads)}" style="max-width:100px">
+      </div>
+    </div>
+
+    <div class="set-sec">
+      <h3>${t('set.subs')}</h3>
+      <div class="hint">${t('set.subsHint')}</div>
+      <div class="field">
+        <label class="switch"><input type="checkbox" id="s-subs" ${st.subtitles_enabled==='true'?'checked':''}> ${t('set.subsAuto')}</label>
+      </div>
+      <div class="field">
+        <label for="s-langs">${t('set.langs')}</label>
+        <input class="sinput" id="s-langs" value="${esc(st.subtitle_languages)}" placeholder="en,th,nl">
+        <small>${t('set.langsHint')}</small>
+      </div>
+      <div class="field">
+        <label for="s-oskey">${t('set.osKey')}</label>
+        <input class="sinput" id="s-oskey" value="${esc(st.opensubtitles_api_key)}" autocomplete="off">
+        <small>${t('set.osKeyHint')}</small>
+      </div>
+      <div class="field">
+        <label for="s-osuser">${t('set.osUser')}</label>
+        <input class="sinput" id="s-osuser" value="${esc(st.opensubtitles_username)}" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="s-ospw">${t('set.osPw')}</label>
+        <input class="sinput" id="s-ospw" type="password" autocomplete="new-password" placeholder="${st.opensubtitles_password_set?t('set.pwSaved'):''}">
+      </div>
+    </div>
+
+    <button class="btn btn-p" id="s-save" onclick="saveSettings()">${t('set.save')}</button>`;
+}
+
+async function saveSettings(){
+  const btn=document.getElementById('s-save');
+  btn.disabled=true;
+  try{
+    await api('PUT','/settings',{
+      library_path: document.getElementById('s-lib').value.trim(),
+      temp_path: document.getElementById('s-temp').value.trim(),
+      max_downloads: document.getElementById('s-max').value.trim(),
+      subtitles_enabled: document.getElementById('s-subs').checked,
+      subtitle_languages: document.getElementById('s-langs').value.trim(),
+      opensubtitles_api_key: document.getElementById('s-oskey').value.trim(),
+      opensubtitles_username: document.getElementById('s-osuser').value.trim(),
+      opensubtitles_password: document.getElementById('s-ospw').value,
+    });
+    toast(t('set.saved'));
+    pageSettings();
+  }catch(e){ toast(e.message,'err'); btn.disabled=false; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   GLOBAL
+══════════════════════════════════════════════════════════════ */
+async function checkNow(){ await api('POST','/check-now'); toast(t('t.checkAll')); setTimeout(()=>{ if(PAGE==='library') pageLibrary(); },6000); }
+
+document.getElementById('lang-top').innerHTML=langSwitch();
+applyStaticI18n();
+startSSE();
+go('browse');
+</script>
+</body>
+</html>

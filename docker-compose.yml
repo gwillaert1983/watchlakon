@@ -1,0 +1,35 @@
+# WatchLakon — docker compose / Portainer stack
+#
+# Change the three host paths on the left of each volume to folders on your server.
+# See README.md for details.
+
+services:
+  watchlakon:
+    image: ghcr.io/gwillaert1983/watchlakon:latest
+    build: .                      # used by "docker compose up --build"; Portainer pulls the image
+    container_name: watchlakon
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    # Run as the user that owns your media folders (find it with: id <username>).
+    # Remove this line to run as root.
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      TZ: ${TZ:-Europe/Brussels}
+      CHECK_INTERVAL_HOURS: "6"   # full check of every followed series; the RSS feed is checked every 30 min
+    volumes:
+      - ${CONFIG_PATH:-./data}:/data            # database, settings, cover cache
+      - ${TV_PATH:-./tv}:/tv                    # finished episodes — point Plex here
+      - ${DOWNLOADS_PATH:-./downloads}:/downloads  # temporary, incomplete downloads
+
+  # Optional: Plex reading the same TV folder
+  # plex:
+  #   image: plexinc/pms-docker
+  #   container_name: plex
+  #   restart: unless-stopped
+  #   network_mode: host
+  #   environment:
+  #     - PLEX_CLAIM=<claim token from https://plex.tv/claim>
+  #   volumes:
+  #     - ./plex/config:/config
+  #     - ${TV_PATH:-./tv}:/data/lakorn
